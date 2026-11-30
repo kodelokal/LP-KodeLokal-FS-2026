@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Code2,
@@ -79,7 +78,7 @@ const WORKER_STEPS = [
   {
     num: "03",
     title: "Akun Worker Langsung Aktif",
-    desc: "Begitu disetujui, akun Worker kamu aktif otomatis — tinggal login di /login pakai email & password pendaftaran.",
+    desc: "Begitu disetujui, akun Worker kamu aktif otomatis — tinggal masuk lewat KodeLokal SSO.",
   },
   {
     num: "04",
@@ -221,13 +220,13 @@ export function JoinWorkerClient() {
                   <Search className="h-4 w-4 text-brand-blue" />
                   Cek Status Lamaran
                 </a>
-                <Link
-                  href="/login"
+                <a
+                  href="/api/auth/login"
                   className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold text-brand-blue hover:text-brand-orange"
                 >
                   <LogIn className="h-3.5 w-3.5" />
-                  Sudah jadi Worker? Login
-                </Link>
+                  Sudah jadi Worker? Login SSO
+                </a>
               </div>
 
               {/* 3 Quick Perks */}
@@ -687,10 +686,10 @@ export function JoinWorkerClient() {
 
               {lookupResult.status === "APPROVED" && (
                 <div className="mt-5 border-t border-line pt-4">
-                  <Link href="/login" className="btn-primary text-xs">
+                  <a href="/api/auth/login" className="btn-primary text-xs">
                     <LogIn className="h-4 w-4" />
-                    Masuk ke Ruang Kerja Worker (/login)
-                  </Link>
+                    Masuk ke Ruang Kerja Worker via SSO
+                  </a>
                 </div>
               )}
             </motion.div>

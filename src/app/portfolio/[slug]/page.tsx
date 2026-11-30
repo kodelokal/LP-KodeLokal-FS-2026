@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { portfolios } from "@/db/schema";
 import { getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
+import { hasPermission } from "@/lib/rbac";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 
@@ -141,7 +142,10 @@ export default async function PortfolioDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(portfolioJsonLd) }}
       />
-      <Navbar isLoggedIn={Boolean(currentUser)} />
+      <Navbar
+        isLoggedIn={Boolean(currentUser)}
+        canAccessAdmin={hasPermission(currentUser?.role, "admin:access")}
+      />
 
       <main className="flex-1 bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">

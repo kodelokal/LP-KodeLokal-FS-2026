@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPublicProjectByCode, getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
+import { hasPermission } from "@/lib/rbac";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { ProjectTrackerClient } from "@/components/track/ProjectTrackerClient";
@@ -53,7 +54,10 @@ export default async function TrackPage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar isLoggedIn={Boolean(currentUser)} />
+      <Navbar
+        isLoggedIn={Boolean(currentUser)}
+        canAccessAdmin={hasPermission(currentUser?.role, "admin:access")}
+      />
       <main className="hero-backdrop flex-1">
         <ProjectTrackerClient initialCode={code} initialProject={initialProject} />
       </main>

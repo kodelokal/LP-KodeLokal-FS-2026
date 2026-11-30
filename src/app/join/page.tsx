@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
+import { hasPermission } from "@/lib/rbac";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { JoinWorkerClient } from "@/components/join/JoinWorkerClient";
@@ -42,7 +43,10 @@ export default async function JoinWorkerPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar isLoggedIn={Boolean(currentUser)} />
+      <Navbar
+        isLoggedIn={Boolean(currentUser)}
+        canAccessAdmin={hasPermission(currentUser?.role, "admin:access")}
+      />
       <main className="flex-1">
         <JoinWorkerClient />
       </main>
