@@ -1,69 +1,43 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { createSession, verifyPassword } from "@/lib/auth";
-import { hasPermission } from "@/lib/rbac";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  createOAuthTransactionToken,
+  getSecureCookieOptions,
+  OAUTH_TX_COOKIE_NAME,
+} from "@/lib/auth";
+import {
+  buildAuthorizationUrl,
+  generatePkcePair,
+  generateState,
+  getOidcEndpoints,
+  getSsoConfig,
+  sanitizeNextPath,
+} from "@/lib/sso";
 
-const loginSchema = z.object({
-  email: z.string().trim().email("Format email tidak valid"),
-  password: z.string().min(1, "Password wajib diisi"),
-});
+export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Data login tidak valid." },
-        { status: 400 }
-      );
-    }
+export async function GET(request: NextRequest) {
+  const origin = request.nextUrl.origin;
+  const config = getSsoConfig(origin);
+  const endpoints = await getOidcEndpoints(config);
 
-    const emailNormalized = parsed.data.email.toLowerCase();
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, emailNormalized))
-      .limit(1);
+  const state = generateState();
+  const { codeVerifier, codeChallenge } = generatePkcePair();
+  const next = sanitizeNextPath(request.nextUrl.searchParams.get("next"));
 
-    if (!user || !user.isActive) {
-      return NextResponse.json(
-        { error: "Email atau password tidak sesuai." },
-        { status: 401 }
-      );
-    }
+  const authorizationUrl = buildAuthorizationUrl({
+    config,
+    endpoints,
+    state,
+    codeChallenge,
+  });
 
-    const valid = await verifyPassword(parsed.data.password, user.passwordHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Email atau password tidak sesuai." },
-        { status: 401 }
-      );
-    }
+  const txToken = createOAuthTransactionToken({
+    state,
+    codeVerifier,
+    next,
+  });
 
-    if (!hasPermission(user.role, "admin:access")) {
-      return NextResponse.json(
-        { error: "Akun Anda tidak memiliki akses ke Portal Tim." },
-        { status: 403 }
-      );
-    }
-
-    await createSession(user.id);
-
-    return NextResponse.json({
-      ok: true,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-  } catch (err) {
-    console.error("Login error:", err);
-    return NextResponse.json({ error: "Gagal memproses login." }, { status: 500 });
-  }
+  const response = NextResponse.redirect(authorizationUrl);
+  response.cookies.set(OAUTH_TX_COOKIE_NAME, txToken, getSecureCookieOptions(10 * 60));
+  return response;
 }

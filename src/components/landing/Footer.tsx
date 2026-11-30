@@ -132,10 +132,10 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="inline-flex items-center gap-2 hover:text-brand-blue">
+                <a href="/api/auth/login" className="inline-flex items-center gap-2 hover:text-brand-blue">
                   <ShieldCheck className="h-4 w-4 text-brand-blue" />
                   Login Portal Tim &amp; CMS
-                </Link>
+                </a>
               </li>
               <li className="pt-2 text-xs text-ink-muted">
                 {settings.contactEmail} · {settings.officeAddress}

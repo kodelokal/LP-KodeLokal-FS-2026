@@ -2,19 +2,113 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt } from "drizzle-orm";
-import { db } from "@/db";
-import { sessions, users, type User } from "@/db/schema";
-import { hasPermission, type PermissionKey } from "@/lib/rbac";
+import { eq } from "drizzle-orm";
+import { users, type User, type UserRole } from "@/db/schema";
+import { hasPermission, ROLE_META, type PermissionKey } from "@/lib/rbac";
+import {
+  mapAppRoleToUserRole,
+  type KodeLokalAppProfile,
+  type KodeLokalAppRole,
+  type KodeLokalUserClaims,
+} from "@/lib/sso";
 
 export const SESSION_COOKIE_NAME = "kl_session";
-const SESSION_DURATION_DAYS = 14;
+export const ID_TOKEN_COOKIE_NAME = "kl_id_token";
+export const OAUTH_TX_COOKIE_NAME = "kl_oauth_tx";
 
-export type SafeUser = Omit<User, "passwordHash">;
+const SESSION_DURATION_SECONDS = 14 * 24 * 60 * 60; // 14 days
+const OAUTH_TX_DURATION_SECONDS = 10 * 60; // 10 minutes
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function hashToken(rawToken: string): string {
-  const secret = process.env.AUTH_SECRET || "kodelokal-default-secret";
-  return crypto.createHmac("sha256", secret).update(rawToken).digest("hex");
+export interface SsoSessionPayload {
+  sub: string;
+  userId: string;
+  email: string;
+  name: string;
+  email_verified: boolean;
+  picture?: string;
+  global_role: "admin" | "user";
+  app_role: KodeLokalAppRole;
+  app_profile: KodeLokalAppProfile;
+  role: UserRole;
+}
+
+export interface OAuthTransactionPayload {
+  state: string;
+  codeVerifier: string;
+  next: string | null;
+}
+
+export type SafeUser = Omit<User, "passwordHash"> & {
+  sub?: string;
+  picture?: string;
+  emailVerified?: boolean;
+  globalRole?: "admin" | "user";
+  appRole?: KodeLokalAppRole;
+  appProfile?: KodeLokalAppProfile;
+};
+
+function getCookieSigningSecret(): string {
+  return process.env.AUTH_SECRET || process.env.SSO_CLIENT_SECRET || "kodelokal-default-secret";
+}
+
+function signToken<T extends object>(payload: T, ttlSeconds: number): string {
+  const envelope = {
+    data: payload,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  };
+  const encoded = Buffer.from(JSON.stringify(envelope), "utf8").toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getCookieSigningSecret())
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${sig}`;
+}
+
+function verifyToken<T>(token: string): T | null {
+  const dotIdx = token.indexOf(".");
+  if (dotIdx <= 0) return null;
+
+  const encoded = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  if (!encoded || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac("sha256", getCookieSigningSecret())
+    .update(encoded)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as {
+      data?: T;
+      exp?: number;
+    };
+    if (!parsed || typeof parsed.exp !== "number" || !parsed.data) {
+      return null;
+    }
+    if (parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export function getSecureCookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge,
+  };
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -25,69 +119,212 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
-export async function createSession(userId: string): Promise<void> {
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_DAYS * 24 * 60 * 60 * 1000);
+// ============================================================================
+// OAUTH PKCE + STATE TRANSACTION COOKIE
+// ============================================================================
 
-  await db.insert(sessions).values({
-    userId,
-    tokenHash,
-    expiresAt,
-  });
-
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    expires: expiresAt,
-  });
+export function createOAuthTransactionToken(payload: OAuthTransactionPayload): string {
+  return signToken(payload, OAUTH_TX_DURATION_SECONDS);
 }
 
-export async function destroySession(): Promise<void> {
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+export function verifyOAuthTransactionToken(token: string): OAuthTransactionPayload | null {
+  return verifyToken<OAuthTransactionPayload>(token);
+}
 
-  if (rawToken) {
-    const tokenHash = hashToken(rawToken);
-    await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+export async function setOAuthTransactionCookie(payload: OAuthTransactionPayload): Promise<void> {
+  const cookieStore = await cookies();
+  const signed = createOAuthTransactionToken(payload);
+  cookieStore.set(OAUTH_TX_COOKIE_NAME, signed, getSecureCookieOptions(OAUTH_TX_DURATION_SECONDS));
+}
+
+export async function consumeOAuthTransactionCookie(): Promise<OAuthTransactionPayload | null> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(OAUTH_TX_COOKIE_NAME)?.value;
+  cookieStore.delete(OAUTH_TX_COOKIE_NAME);
+  if (!raw) return null;
+  return verifyOAuthTransactionToken(raw);
+}
+
+// ============================================================================
+// SSO USER SYNC & SESSION COOKIE
+// ============================================================================
+
+async function syncSsoUserWithDatabase(
+  claims: KodeLokalUserClaims,
+  mappedRole: UserRole
+): Promise<{ userId: string; isActive: boolean }> {
+  if (!process.env.DATABASE_URL) {
+    return { userId: claims.sub, isActive: true };
   }
 
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  try {
+    const { db } = await import("@/db");
+    const emailNormalized = claims.email.trim().toLowerCase();
+
+    const existingRows = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, emailNormalized))
+      .limit(1);
+
+    if (existingRows.length > 0) {
+      const existing = existingRows[0];
+      if (!existing.isActive) {
+        return { userId: existing.id, isActive: false };
+      }
+
+      await db
+        .update(users)
+        .set({
+          name: claims.name,
+          role: mappedRole,
+          avatarUrl: claims.picture ?? existing.avatarUrl,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, existing.id));
+
+      return { userId: existing.id, isActive: true };
+    }
+
+    const randomPlaceholderHash = `sso:${crypto.randomBytes(24).toString("hex")}`;
+    const [created] = await db
+      .insert(users)
+      .values({
+        name: claims.name,
+        email: emailNormalized,
+        passwordHash: randomPlaceholderHash,
+        role: mappedRole,
+        title: ROLE_META[mappedRole]?.label || "Pengguna KodeLokal",
+        avatarUrl: claims.picture ?? null,
+        isActive: true,
+      })
+      .returning({ id: users.id, isActive: users.isActive });
+
+    return { userId: created.id, isActive: created.isActive };
+  } catch (err) {
+    console.warn("SSO DB sync skipped/failed, falling back to stateless SSO session:", err);
+    return { userId: claims.sub, isActive: true };
+  }
 }
 
-export async function getCurrentUser(): Promise<SafeUser | null> {
+export async function createSsoSession(
+  claims: KodeLokalUserClaims,
+  idToken?: string
+): Promise<SsoSessionPayload> {
+  const mappedRole = mapAppRoleToUserRole(claims.app_role);
+  const { userId, isActive } = await syncSsoUserWithDatabase(claims, mappedRole);
+
+  if (!isActive) {
+    throw new Error("USER_INACTIVE");
+  }
+
+  const sessionPayload: SsoSessionPayload = {
+    sub: claims.sub,
+    userId,
+    email: claims.email,
+    name: claims.name,
+    email_verified: claims.email_verified,
+    picture: claims.picture,
+    global_role: claims.global_role,
+    app_role: claims.app_role,
+    app_profile: claims.app_profile,
+    role: mappedRole,
+  };
+
+  const cookieStore = await cookies();
+  const signedSession = signToken(sessionPayload, SESSION_DURATION_SECONDS);
+  cookieStore.set(SESSION_COOKIE_NAME, signedSession, getSecureCookieOptions(SESSION_DURATION_SECONDS));
+
+  if (idToken) {
+    cookieStore.set(ID_TOKEN_COOKIE_NAME, idToken, getSecureCookieOptions(SESSION_DURATION_SECONDS));
+  } else {
+    cookieStore.delete(ID_TOKEN_COOKIE_NAME);
+  }
+
+  return sessionPayload;
+}
+
+export async function destroySession(): Promise<{ idToken?: string }> {
+  const cookieStore = await cookies();
+  const idToken = cookieStore.get(ID_TOKEN_COOKIE_NAME)?.value;
+
+  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(ID_TOKEN_COOKIE_NAME);
+  cookieStore.delete(OAUTH_TX_COOKIE_NAME);
+
+  return { idToken };
+}
+
+export async function getCurrentSession(): Promise<SsoSessionPayload | null> {
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!rawToken) return null;
+  return verifyToken<SsoSessionPayload>(rawToken);
+}
 
-  const tokenHash = hashToken(rawToken);
-  const rows = await db
-    .select({
-      user: users,
-      sessionExpiresAt: sessions.expiresAt,
-    })
-    .from(sessions)
-    .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date())))
-    .limit(1);
+export async function getCurrentUser(): Promise<SafeUser | null> {
+  const session = await getCurrentSession();
+  if (!session) return null;
 
-  if (rows.length === 0) return null;
+  const now = new Date();
+  const baseUser: SafeUser = {
+    id: session.userId,
+    name: session.name,
+    email: session.email,
+    role: session.role,
+    title: ROLE_META[session.role]?.label || "Tim KodeLokal",
+    avatarUrl: session.picture ?? null,
+    isActive: true,
+    createdAt: now,
+    updatedAt: now,
+    sub: session.sub,
+    picture: session.picture,
+    emailVerified: session.email_verified,
+    globalRole: session.global_role,
+    appRole: session.app_role,
+    appProfile: session.app_profile,
+  };
 
-  const { user } = rows[0];
-  if (!user.isActive) return null;
+  if (process.env.DATABASE_URL && UUID_REGEX.test(session.userId)) {
+    try {
+      const { db } = await import("@/db");
+      const [dbUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, session.userId))
+        .limit(1);
 
-  const { passwordHash: _ignored, ...safeUser } = user;
-  void _ignored;
-  return safeUser;
+      if (dbUser) {
+        if (!dbUser.isActive) return null;
+        const { passwordHash: _ignored, ...safeDbUser } = dbUser;
+        void _ignored;
+        return {
+          ...safeDbUser,
+          role: session.role,
+          avatarUrl: session.picture ?? safeDbUser.avatarUrl,
+          sub: session.sub,
+          picture: session.picture ?? safeDbUser.avatarUrl ?? undefined,
+          emailVerified: session.email_verified,
+          globalRole: session.global_role,
+          appRole: session.app_role,
+          appProfile: session.app_profile,
+        };
+      }
+    } catch {
+      // Fallback to verified SSO cookie claims
+    }
+  }
+
+  return baseUser;
 }
 
 export async function requireAuth(): Promise<SafeUser> {
   const user = await getCurrentUser();
-  if (!user || !hasPermission(user.role, "admin:access")) {
-    redirect("/login");
+  if (!user) {
+    redirect("/api/auth/login");
+  }
+  if (!hasPermission(user.role, "admin:access")) {
+    redirect("/login?error=forbidden");
   }
   return user;
 }

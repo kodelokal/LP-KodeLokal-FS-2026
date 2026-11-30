@@ -1,5 +1,6 @@
 import { getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
+import { hasPermission } from "@/lib/rbac";
 import { Navbar } from "@/components/landing/Navbar";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { ServicesSection } from "@/components/landing/ServicesSection";
@@ -72,7 +73,10 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
-      <Navbar isLoggedIn={Boolean(currentUser)} />
+      <Navbar
+        isLoggedIn={Boolean(currentUser)}
+        canAccessAdmin={hasPermission(currentUser?.role, "admin:access")}
+      />
       <main className="flex-1">
         <HeroSection settings={data.settings} />
         <ServicesSection services={data.services} />

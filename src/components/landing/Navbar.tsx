@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, X, Compass, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { Menu, X, Compass, ShieldCheck, ArrowUpRight, LogOut } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -15,7 +15,13 @@ const NAV_LINKS = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-export function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
+export function Navbar({
+  isLoggedIn = false,
+  canAccessAdmin = true,
+}: {
+  isLoggedIn?: boolean;
+  canAccessAdmin?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
@@ -53,14 +59,36 @@ export function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
         {/* Desktop Right Actions */}
         <div className="hidden items-center gap-2.5 lg:flex">
           <ThemeToggle />
-          <Link
-            href={isLoggedIn ? "/admin" : "/login"}
-            id="nav-portal-link"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-secondary transition-colors hover:border-brand-blue hover:text-ink"
-          >
-            <ShieldCheck className="h-4 w-4 text-brand-blue" />
-            {isLoggedIn ? "Dashboard" : "Portal Tim"}
-          </Link>
+          {isLoggedIn ? (
+            canAccessAdmin ? (
+              <Link
+                href="/admin"
+                id="nav-portal-link"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-secondary transition-colors hover:border-brand-blue hover:text-ink"
+              >
+                <ShieldCheck className="h-4 w-4 text-brand-blue" />
+                Dashboard
+              </Link>
+            ) : (
+              <a
+                href="/api/auth/logout"
+                id="nav-logout-link"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-secondary transition-colors hover:border-rose-400 hover:text-rose-600"
+              >
+                <LogOut className="h-4 w-4" />
+                Keluar
+              </a>
+            )
+          ) : (
+            <a
+              href="/api/auth/login"
+              id="nav-portal-link"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-ink-secondary transition-colors hover:border-brand-blue hover:text-ink"
+            >
+              <ShieldCheck className="h-4 w-4 text-brand-blue" />
+              Portal Tim
+            </a>
+          )}
           <Link href="/#kontak" id="nav-cta-btn" className="btn-primary h-10 px-4 text-sm">
             Chat Mimin
             <ArrowUpRight className="h-4 w-4" />
@@ -113,14 +141,36 @@ export function Navbar({ isLoggedIn = false }: { isLoggedIn?: boolean }) {
                 Lacak Project Client
               </Link>
               <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-                <Link
-                  href={isLoggedIn ? "/admin" : "/login"}
-                  onClick={() => setMobileOpen(false)}
-                  className="btn-secondary w-full text-sm"
-                >
-                  <ShieldCheck className="h-4 w-4 text-brand-blue" />
-                  {isLoggedIn ? "Buka Dashboard Admin" : "Portal Tim & CMS"}
-                </Link>
+                {isLoggedIn ? (
+                  canAccessAdmin ? (
+                    <Link
+                      href="/admin"
+                      onClick={() => setMobileOpen(false)}
+                      className="btn-secondary w-full text-sm"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-brand-blue" />
+                      Buka Dashboard Admin
+                    </Link>
+                  ) : (
+                    <a
+                      href="/api/auth/logout"
+                      onClick={() => setMobileOpen(false)}
+                      className="btn-secondary w-full text-sm"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Keluar Akun
+                    </a>
+                  )
+                ) : (
+                  <a
+                    href="/api/auth/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="btn-secondary w-full text-sm"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-brand-blue" />
+                    Portal Tim &amp; CMS
+                  </a>
+                )}
                 <Link
                   href="/#kontak"
                   onClick={() => setMobileOpen(false)}

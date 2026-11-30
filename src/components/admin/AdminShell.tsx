@@ -118,8 +118,13 @@ export function AdminShell({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
+      const res = await fetch("/api/auth/logout", { method: "POST" });
+      const data = (await res.json().catch(() => null)) as { redirectUrl?: string } | null;
+      if (data?.redirectUrl && data.redirectUrl.startsWith("http")) {
+        window.location.href = data.redirectUrl;
+        return;
+      }
+      router.push(data?.redirectUrl || "/");
       router.refresh();
     } finally {
       setLoggingOut(false);
