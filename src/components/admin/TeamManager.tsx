@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, Loader2, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import type { TeamMember } from "@/db/schema";
 import {
   createTeamMemberAction,
@@ -15,6 +23,7 @@ import {
   AdminToast,
   useAdminToast,
 } from "@/components/admin/AdminModal";
+import { TextField, SelectField, NumberField } from "@/components/admin/AdminFields";
 import { CloudinarySingleUpload } from "@/components/admin/CloudinaryImageUpload";
 
 function getInitials(name: string): string {
@@ -43,6 +52,14 @@ export function TeamManager({
 
   const memberNameById = React.useMemo(
     () => new Map(members.map((m) => [m.id, `${m.name} (${m.positionTitle})`])),
+    [members]
+  );
+
+  const parentOptions = React.useMemo(
+    () => [
+      { value: "", label: "— Puncak Struktur (Root) —" },
+      ...members.map((m) => ({ value: m.id, label: `${m.name} — ${m.positionTitle}` })),
+    ],
     [members]
   );
 
@@ -100,124 +117,144 @@ export function TeamManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-brand-blue uppercase">
+    <VStack gap={8}>
+      <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
+        <VStack gap={1}>
+          <Text type="label" color="accent" weight="bold">
             Struktur Tim Pengembang · Cloudinary Storage
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Kelola Anggota &amp; Bagan Struktur Tim
-          </h1>
-          <p className="mt-1 text-sm text-ink-secondary">
+          </Text>
+          <Heading level={1}>Kelola Anggota &amp; Bagan Struktur Tim</Heading>
+          <Text type="body" color="secondary">
             Atur Foto, Nama, Jabatan, Atasan (Bagan Struktur), dan link opsional GitHub, LinkedIn,
             Instagram lewat pop-up card.
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {canWrite && (
-          <button
-            type="button"
+          <Button
+            label="Tambah Anggota Tim"
+            variant="primary"
+            icon={<Plus className="h-4 w-4" />}
             onClick={() => setCreateOpen(true)}
-            className="btn-primary shrink-0 text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Anggota Tim
-          </button>
+          />
         )}
-      </div>
+      </HStack>
 
-      {/* Clean Team Cards Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {members.map((m) => (
-          <div key={m.id} className="surface-card flex flex-col justify-between rounded-3xl p-5">
-            <div>
-              <div className="flex items-center gap-3.5">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-line bg-subtle">
-                  {m.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={m.avatarUrl} alt={m.name} className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-brand-blue/15 text-sm font-extrabold text-brand-blue">
-                      {getInitials(m.name)}
+      {members.length === 0 ? (
+        <EmptyState
+          title="Belum ada anggota tim"
+          description="Tambahkan anggota tim untuk mulai menyusun bagan struktur."
+          headingLevel={3}
+          actions={
+            canWrite ? (
+              <Button
+                label="Tambah Anggota Tim"
+                variant="primary"
+                onClick={() => setCreateOpen(true)}
+              />
+            ) : undefined
+          }
+        />
+      ) : (
+        <Grid columns={{ minWidth: 280 }} gap={4}>
+          {members.map((m) => (
+            <Card key={m.id}>
+              <VStack gap={5} hAlign="stretch" justify="between" height="100%">
+                <VStack gap={4}>
+                  <HStack gap={3} vAlign="center">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-line bg-subtle">
+                      {m.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.avatarUrl} alt={m.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-brand-blue/15 text-sm font-extrabold text-brand-blue">
+                          {getInitials(m.name)}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold text-ink">{m.name}</h2>
-                  <p className="truncate text-xs font-semibold text-brand-orange">
-                    {m.positionTitle}
-                  </p>
-                  {m.parentId && memberNameById.has(m.parentId) && (
-                    <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-                      Atasan: {memberNameById.get(m.parentId)}
-                    </p>
-                  )}
-                </div>
-              </div>
+                    <VStack gap={0.5}>
+                      <Text type="body" weight="bold" maxLines={1}>
+                        {m.name}
+                      </Text>
+                      <Text type="supporting" color="accent" maxLines={1}>
+                        {m.positionTitle}
+                      </Text>
+                      {m.parentId && memberNameById.has(m.parentId) && (
+                        <Text type="supporting" color="secondary" maxLines={1}>
+                          Atasan: {memberNameById.get(m.parentId)}
+                        </Text>
+                      )}
+                    </VStack>
+                  </HStack>
 
-              <div className="mt-4 flex flex-wrap gap-1.5 text-[11px]">
-                {m.githubUrl && (
-                  <a
-                    href={m.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 font-semibold text-ink-secondary hover:text-brand-blue"
-                  >
-                    GitHub <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                )}
-                {m.linkedinUrl && (
-                  <a
-                    href={m.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 font-semibold text-ink-secondary hover:text-brand-blue"
-                  >
-                    LinkedIn <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                )}
-                {m.instagramUrl && (
-                  <a
-                    href={m.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 font-semibold text-ink-secondary hover:text-brand-orange"
-                  >
-                    Instagram <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
-                )}
-                {!m.githubUrl && !m.linkedinUrl && !m.instagramUrl && (
-                  <span className="text-[11px] text-ink-muted">Tanpa tautan sosial media</span>
-                )}
-              </div>
-            </div>
+                  <HStack gap={1.5} wrap="wrap">
+                    {m.githubUrl && (
+                      <a
+                        href={m.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary hover:text-brand-blue"
+                      >
+                        GitHub <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {m.linkedinUrl && (
+                      <a
+                        href={m.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary hover:text-brand-blue"
+                      >
+                        LinkedIn <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {m.instagramUrl && (
+                      <a
+                        href={m.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary hover:text-brand-orange"
+                      >
+                        Instagram <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {!m.githubUrl && !m.linkedinUrl && !m.instagramUrl && (
+                      <Text type="supporting" color="secondary">
+                        Tanpa tautan sosial media
+                      </Text>
+                    )}
+                  </HStack>
+                </VStack>
 
-            {canWrite && (
-              <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-                <button
-                  type="button"
-                  onClick={() => setEditing(m)}
-                  className="btn-blue px-3.5 py-1.5 text-xs"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleting(m)}
-                  aria-label={`Hapus ${m.name}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+                {canWrite && (
+                  <HStack
+                    gap={2}
+                    hAlign="between"
+                    vAlign="center"
+                    className="border-t border-line pt-4"
+                  >
+                    <Button
+                      label="Edit"
+                      variant="brand-blue"
+                      size="sm"
+                      icon={<Pencil className="h-3.5 w-3.5" />}
+                      onClick={() => setEditing(m)}
+                    />
+                    <IconButton
+                      label={`Hapus ${m.name}`}
+                      icon={<Trash2 className="h-3.5 w-3.5" />}
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => setDeleting(m)}
+                    />
+                  </HStack>
+                )}
+              </VStack>
+            </Card>
+          ))}
+        </Grid>
+      )}
 
-      {/* CREATE MODAL */}
       <AdminModal
         open={createOpen}
         onClose={() => !submitting && setCreateOpen(false)}
@@ -225,19 +262,13 @@ export function TeamManager({
         subtitle="Upload foto ke Cloudinary dan lengkapi nama, jabatan, serta sosmed opsional."
       >
         <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Nama *</label>
-            <input name="name" required placeholder="Contoh: Ahmad Fauzi" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Jabatan *</label>
-            <input
-              name="positionTitle"
-              required
-              placeholder="Contoh: Full-Stack Developer"
-              className="input-field"
-            />
-          </div>
+          <TextField label="Nama" name="name" required placeholder="Contoh: Ahmad Fauzi" />
+          <TextField
+            label="Jabatan"
+            name="positionTitle"
+            required
+            placeholder="Contoh: Full-Stack Developer"
+          />
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-xs font-bold text-ink">
               Foto Profil (Cloudinary — opsional)
@@ -249,76 +280,50 @@ export function TeamManager({
               shape="circle"
             />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">GitHub (opsional)</label>
-            <input name="githubUrl" placeholder="https://github.com/..." className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">LinkedIn (opsional)</label>
-            <input
-              name="linkedinUrl"
-              placeholder="https://linkedin.com/in/..."
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Instagram (opsional)</label>
-            <input
-              name="instagramUrl"
-              placeholder="https://instagram.com/..."
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Urutan Tampil</label>
-            <input
-              name="sortOrder"
-              type="number"
-              defaultValue={members.length + 1}
-              className="input-field font-mono"
-            />
-          </div>
+          <TextField label="GitHub (opsional)" name="githubUrl" placeholder="https://github.com/..." />
+          <TextField
+            label="LinkedIn (opsional)"
+            name="linkedinUrl"
+            placeholder="https://linkedin.com/in/..."
+          />
+          <TextField
+            label="Instagram (opsional)"
+            name="instagramUrl"
+            placeholder="https://instagram.com/..."
+          />
+          <NumberField
+            label="Urutan Tampil"
+            name="sortOrder"
+            defaultValue={members.length + 1}
+            min={0}
+          />
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">
-              Atasan (Bagan Struktur)
-            </label>
-            <select name="parentId" defaultValue="" className="input-field">
-              <option value="">— Puncak Struktur (Root) —</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} — {m.positionTitle}
-                </option>
-              ))}
-            </select>
+            <SelectField
+              label="Atasan (Bagan Struktur)"
+              name="parentId"
+              options={parentOptions}
+              defaultValue=""
+            />
           </div>
-          <div className="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
-            <button
-              type="button"
-              disabled={submitting}
+          <HStack gap={2} justify="end" className="border-t border-line pt-4 sm:col-span-2">
+            <Button
+              label="Batal"
+              variant="secondary"
+              size="sm"
+              isDisabled={submitting}
               onClick={() => setCreateOpen(false)}
-              className="btn-secondary px-4 py-2 text-xs"
-            >
-              Batal
-            </button>
-            <button
+            />
+            <Button
+              label="Simpan Anggota"
               type="submit"
-              disabled={submitting}
-              className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Menyimpan...
-                </>
-              ) : (
-                "Simpan Anggota"
-              )}
-            </button>
-          </div>
+              variant="primary"
+              size="sm"
+              isLoading={submitting}
+            />
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* EDIT MODAL */}
       <AdminModal
         open={Boolean(editing)}
         onClose={() => !submitting && setEditing(null)}
@@ -328,19 +333,13 @@ export function TeamManager({
         {editing && (
           <form key={editing.id} onSubmit={handleUpdate} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="id" value={editing.id} />
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Nama *</label>
-              <input name="name" required defaultValue={editing.name} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Jabatan *</label>
-              <input
-                name="positionTitle"
-                required
-                defaultValue={editing.positionTitle}
-                className="input-field"
-              />
-            </div>
+            <TextField label="Nama" name="name" required defaultValue={editing.name} />
+            <TextField
+              label="Jabatan"
+              name="positionTitle"
+              required
+              defaultValue={editing.positionTitle}
+            />
             <div className="sm:col-span-2">
               <label className="mb-1.5 block text-xs font-bold text-ink">
                 Foto Profil (Cloudinary)
@@ -353,86 +352,58 @@ export function TeamManager({
                 shape="circle"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">GitHub (opsional)</label>
-              <input
-                name="githubUrl"
-                defaultValue={editing.githubUrl ?? ""}
-                placeholder="https://github.com/..."
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">LinkedIn (opsional)</label>
-              <input
-                name="linkedinUrl"
-                defaultValue={editing.linkedinUrl ?? ""}
-                placeholder="https://linkedin.com/in/..."
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Instagram (opsional)</label>
-              <input
-                name="instagramUrl"
-                defaultValue={editing.instagramUrl ?? ""}
-                placeholder="https://instagram.com/..."
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Urutan Tampil</label>
-              <input
-                name="sortOrder"
-                type="number"
-                defaultValue={editing.sortOrder}
-                className="input-field font-mono"
-              />
-            </div>
+            <TextField
+              label="GitHub (opsional)"
+              name="githubUrl"
+              defaultValue={editing.githubUrl ?? ""}
+              placeholder="https://github.com/..."
+            />
+            <TextField
+              label="LinkedIn (opsional)"
+              name="linkedinUrl"
+              defaultValue={editing.linkedinUrl ?? ""}
+              placeholder="https://linkedin.com/in/..."
+            />
+            <TextField
+              label="Instagram (opsional)"
+              name="instagramUrl"
+              defaultValue={editing.instagramUrl ?? ""}
+              placeholder="https://instagram.com/..."
+            />
+            <NumberField
+              label="Urutan Tampil"
+              name="sortOrder"
+              defaultValue={editing.sortOrder}
+              min={0}
+            />
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">
-                Atasan (Bagan Struktur)
-              </label>
-              <select name="parentId" defaultValue={editing.parentId ?? ""} className="input-field">
-                <option value="">— Puncak Struktur (Root) —</option>
-                {members
-                  .filter((opt) => opt.id !== editing.id)
-                  .map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.name} — {opt.positionTitle}
-                    </option>
-                  ))}
-              </select>
+              <SelectField
+                label="Atasan (Bagan Struktur)"
+                name="parentId"
+                options={parentRowOptions(parentOptions, editing.id)}
+                defaultValue={editing.parentId ?? ""}
+              />
             </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
-              <button
-                type="button"
-                disabled={submitting}
+            <HStack gap={2} justify="end" className="border-t border-line pt-4 sm:col-span-2">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setEditing(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button
+              />
+              <Button
+                label="Simpan Perubahan"
                 type="submit"
-                disabled={submitting}
-                className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Perubahan"
-                )}
-              </button>
-            </div>
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* DELETE MODAL */}
       <ConfirmDeleteModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -443,6 +414,14 @@ export function TeamManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
+}
+
+// A member cannot report to itself, so the edit form drops its own row.
+function parentRowOptions(
+  options: { value: string; label: string }[],
+  selfId: string
+): { value: string; label: string }[] {
+  return options.filter((opt) => opt.value !== selfId);
 }

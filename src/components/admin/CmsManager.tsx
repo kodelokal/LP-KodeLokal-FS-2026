@@ -2,7 +2,15 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, Save, Loader2, Star } from "lucide-react";
+import { Plus, Pencil, Trash2, Save, Star } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import type { SiteSettings, Service, Testimonial, Faq } from "@/db/schema";
 import {
   updateSiteSettingsAction,
@@ -22,11 +30,26 @@ import {
   AdminToast,
   useAdminToast,
 } from "@/components/admin/AdminModal";
+import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  NumberField,
+} from "@/components/admin/AdminFields";
 
 type DeleteTarget =
   | { kind: "service"; item: Service }
   | { kind: "testimonial"; item: Testimonial }
   | { kind: "faq"; item: Faq };
+
+const ICON_OPTIONS = ["Rocket", "Code2", "Layers", "Sparkles", "Globe", "Database", "Smartphone"].map(
+  (value) => ({ value, label: value })
+);
+
+const ACCENT_OPTIONS = [
+  { value: "blue", label: "Biru KodeLokal" },
+  { value: "orange", label: "Oranye KodeLokal" },
+];
 
 export function CmsManager({
   settings,
@@ -163,304 +186,367 @@ export function CmsManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="text-xs font-bold tracking-widest text-brand-orange uppercase">
+    <VStack gap={8}>
+      <VStack gap={1}>
+        <Text type="label" color="accent" weight="bold">
           Content Management System
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Kelola Konten Landing Page
-        </h1>
-        <p className="mt-1 text-sm text-ink-secondary">
+        </Text>
+        <Heading level={1}>Kelola Konten Landing Page</Heading>
+        <Text type="body" color="secondary">
           Perubahan yang disimpan di sini langsung memperbarui tampilan publik di{" "}
           <span className="font-mono font-semibold text-ink">kodelokal.store</span>.
-        </p>
-      </div>
+        </Text>
+      </VStack>
 
-      {/* 1. SITE SETTINGS & HERO */}
-      <form onSubmit={handleSaveSettings} className="surface-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-ink">Identitas, Hero, Statistik &amp; Kontak</h2>
-          {canWrite && (
-            <button
-              type="submit"
-              disabled={savingSettings}
-              className="btn-primary text-xs disabled:opacity-60"
-            >
-              {savingSettings ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Menyimpan...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4" />
-                  Simpan Pengaturan
-                </>
-              )}
-            </button>
-          )}
-        </div>
-
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Brand</label>
-            <input name="brandName" defaultValue={settings.brandName} disabled={!canWrite} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Tagline</label>
-            <input name="tagline" defaultValue={settings.tagline} disabled={!canWrite} className="input-field" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Judul Utama Hero (H1)</label>
-            <input name="heroTitle" defaultValue={settings.heroTitle} disabled={!canWrite} className="input-field" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Subjudul Hero</label>
-            <textarea
-              name="heroSubtitle"
-              rows={2}
-              defaultValue={settings.heroSubtitle}
-              disabled={!canWrite}
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Teks Tombol Utama</label>
-            <input name="heroCtaPrimary" defaultValue={settings.heroCtaPrimary} disabled={!canWrite} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Teks Tombol Sekunder</label>
-            <input name="heroCtaSecondary" defaultValue={settings.heroCtaSecondary} disabled={!canWrite} className="input-field" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Deskripsi Singkat Studio (Footer)</label>
-            <textarea
-              name="aboutDescription"
-              rows={2}
-              defaultValue={settings.aboutDescription}
-              disabled={!canWrite}
-              className="input-field"
-            />
-            <input type="hidden" name="aboutTitle" value={settings.aboutTitle} />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">No. WhatsApp (format 628...)</label>
-            <input name="whatsappNumber" defaultValue={settings.whatsappNumber} disabled={!canWrite} className="input-field font-mono" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Email Kontak</label>
-            <input name="contactEmail" defaultValue={settings.contactEmail} disabled={!canWrite} className="input-field" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Alamat / Lokasi Studio</label>
-            <input name="officeAddress" defaultValue={settings.officeAddress} disabled={!canWrite} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Instagram URL</label>
-            <input name="instagram" defaultValue={settings.socialLinks?.instagram ?? ""} disabled={!canWrite} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">GitHub URL</label>
-            <input name="github" defaultValue={settings.socialLinks?.github ?? ""} disabled={!canWrite} className="input-field" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">LinkedIn URL</label>
-            <input name="linkedin" defaultValue={settings.socialLinks?.linkedin ?? ""} disabled={!canWrite} className="input-field" />
-          </div>
-        </div>
-
-        <div className="mt-6 border-t border-line pt-5">
-          <p className="text-xs font-bold tracking-wider text-ink-muted uppercase">
-            Statistik Ringkasan (4 Kartu)
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((idx) => (
-              <div key={idx} className="space-y-2 rounded-2xl bg-elevated p-3">
-                <input
-                  name={`statValue_${idx}`}
-                  defaultValue={stats[idx]?.value ?? ""}
-                  disabled={!canWrite}
-                  className="input-field font-mono text-sm font-bold"
+      <form onSubmit={handleSaveSettings}>
+        <Card>
+          <VStack gap={5}>
+            <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
+              <Heading level={2}>Identitas, Hero, Statistik &amp; Kontak</Heading>
+              {canWrite && (
+                <Button
+                  label="Simpan Pengaturan"
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  icon={<Save className="h-4 w-4" />}
+                  isLoading={savingSettings}
                 />
-                <input
-                  name={`statLabel_${idx}`}
-                  defaultValue={stats[idx]?.label ?? ""}
-                  disabled={!canWrite}
-                  className="input-field text-xs"
+              )}
+            </HStack>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                label="Nama Brand"
+                name="brandName"
+                defaultValue={settings.brandName}
+                isDisabled={!canWrite}
+              />
+              <TextField
+                label="Tagline"
+                name="tagline"
+                defaultValue={settings.tagline}
+                isDisabled={!canWrite}
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  label="Judul Utama Hero (H1)"
+                  name="heroTitle"
+                  defaultValue={settings.heroTitle}
+                  isDisabled={!canWrite}
                 />
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="sm:col-span-2">
+                <TextAreaField
+                  label="Subjudul Hero"
+                  name="heroSubtitle"
+                  rows={2}
+                  defaultValue={settings.heroSubtitle}
+                  isDisabled={!canWrite}
+                />
+              </div>
+              <TextField
+                label="Teks Tombol Utama"
+                name="heroCtaPrimary"
+                defaultValue={settings.heroCtaPrimary}
+                isDisabled={!canWrite}
+              />
+              <TextField
+                label="Teks Tombol Sekunder"
+                name="heroCtaSecondary"
+                defaultValue={settings.heroCtaSecondary}
+                isDisabled={!canWrite}
+              />
+              <div className="sm:col-span-2">
+                <TextAreaField
+                  label="Deskripsi Singkat Studio (Footer)"
+                  name="aboutDescription"
+                  rows={2}
+                  defaultValue={settings.aboutDescription}
+                  isDisabled={!canWrite}
+                />
+                <input type="hidden" name="aboutTitle" value={settings.aboutTitle} />
+              </div>
+              <TextField
+                label="No. WhatsApp (format 628...)"
+                name="whatsappNumber"
+                defaultValue={settings.whatsappNumber}
+                isDisabled={!canWrite}
+              />
+              <TextField
+                label="Email Kontak"
+                name="contactEmail"
+                defaultValue={settings.contactEmail}
+                isDisabled={!canWrite}
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  label="Alamat / Lokasi Studio"
+                  name="officeAddress"
+                  defaultValue={settings.officeAddress}
+                  isDisabled={!canWrite}
+                />
+              </div>
+              <TextField
+                label="Instagram URL"
+                name="instagram"
+                defaultValue={settings.socialLinks?.instagram ?? ""}
+                isDisabled={!canWrite}
+              />
+              <TextField
+                label="GitHub URL"
+                name="github"
+                defaultValue={settings.socialLinks?.github ?? ""}
+                isDisabled={!canWrite}
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  label="LinkedIn URL"
+                  name="linkedin"
+                  defaultValue={settings.socialLinks?.linkedin ?? ""}
+                  isDisabled={!canWrite}
+                />
+              </div>
+            </div>
+
+            <VStack gap={3} className="border-t border-line pt-5">
+              <Text type="label" color="secondary" weight="bold">
+                Statistik Ringkasan (4 Kartu)
+              </Text>
+              <Grid columns={{ minWidth: 200 }} gap={3}>
+                {[0, 1, 2, 3].map((idx) => (
+                  <Card key={idx} variant="muted" padding={3}>
+                    <VStack gap={2}>
+                      <TextField
+                        label={`Nilai statistik ${idx + 1}`}
+                        isLabelHidden
+                        name={`statValue_${idx}`}
+                        defaultValue={stats[idx]?.value ?? ""}
+                        isDisabled={!canWrite}
+                      />
+                      <TextField
+                        label={`Label statistik ${idx + 1}`}
+                        isLabelHidden
+                        name={`statLabel_${idx}`}
+                        defaultValue={stats[idx]?.label ?? ""}
+                        isDisabled={!canWrite}
+                      />
+                    </VStack>
+                  </Card>
+                ))}
+              </Grid>
+            </VStack>
+          </VStack>
+        </Card>
       </form>
 
-      {/* 2. SERVICES */}
-      <div className="surface-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-ink">Daftar Layanan ({services.length})</h2>
-          {canWrite && (
-            <button
-              type="button"
-              onClick={() => setServiceModal("create")}
-              className="btn-blue px-3.5 py-2 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Tambah Layanan
-            </button>
+      <Card>
+        <VStack gap={4}>
+          <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+            <Heading level={2}>Daftar Layanan ({services.length})</Heading>
+            {canWrite && (
+              <Button
+                label="Tambah Layanan"
+                variant="brand-blue"
+                size="sm"
+                icon={<Plus className="h-3.5 w-3.5" />}
+                onClick={() => setServiceModal("create")}
+              />
+            )}
+          </HStack>
+
+          {services.length === 0 ? (
+            <EmptyState
+              title="Belum ada layanan"
+              description="Tambahkan layanan untuk menampilkannya di bagian Layanan landing page."
+              headingLevel={3}
+              isCompact
+            />
+          ) : (
+            <Grid columns={{ minWidth: 280 }} gap={3}>
+              {services.map((srv) => (
+                <Card key={srv.id} variant="muted" padding={4}>
+                  <VStack gap={3} justify="between" height="100%">
+                    <VStack gap={1}>
+                      <HStack gap={2} hAlign="between" vAlign="start">
+                        <Text type="body" weight="bold">
+                          {srv.title}
+                        </Text>
+                        <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-orange">
+                          {srv.startingPrice}
+                        </span>
+                      </HStack>
+                      <Text type="supporting" color="secondary">
+                        {srv.shortDescription}
+                      </Text>
+                    </VStack>
+                    {canWrite && (
+                      <HStack
+                        gap={2}
+                        justify="end"
+                        className="border-t border-line pt-3"
+                      >
+                        <Button
+                          label="Edit"
+                          variant="secondary"
+                          size="sm"
+                          icon={<Pencil className="h-3 w-3" />}
+                          onClick={() => setServiceModal(srv)}
+                        />
+                        <IconButton
+                          label={`Hapus layanan ${srv.title}`}
+                          icon={<Trash2 className="h-3.5 w-3.5" />}
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setDeleteTarget({ kind: "service", item: srv })}
+                        />
+                      </HStack>
+                    )}
+                  </VStack>
+                </Card>
+              ))}
+            </Grid>
           )}
-        </div>
+        </VStack>
+      </Card>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {services.map((srv) => (
-            <div
-              key={srv.id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/50 p-4"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold text-ink">{srv.title}</p>
-                  <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 font-mono text-[11px] font-bold text-brand-orange">
-                    {srv.startingPrice}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-ink-secondary">{srv.shortDescription}</p>
-              </div>
+      <Grid columns={{ minWidth: 380 }} gap={6}>
+        <Card>
+          <VStack gap={4}>
+            <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+              <Heading level={2}>Testimoni ({testimonials.length})</Heading>
               {canWrite && (
-                <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
-                  <button
-                    type="button"
-                    onClick={() => setServiceModal(srv)}
-                    className="btn-secondary px-3 py-1 text-xs"
-                  >
-                    <Pencil className="h-3 w-3 text-brand-blue" />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget({ kind: "service", item: srv })}
-                    aria-label={`Hapus layanan ${srv.title}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                <Button
+                  label="Tambah"
+                  variant="brand-blue"
+                  size="sm"
+                  icon={<Plus className="h-3.5 w-3.5" />}
+                  onClick={() => setTestimonialModal("create")}
+                />
               )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 3. TESTIMONIALS & FAQS */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Testimonials */}
-        <div className="surface-card rounded-3xl p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-ink">Testimoni ({testimonials.length})</h2>
-            {canWrite && (
-              <button
-                type="button"
-                onClick={() => setTestimonialModal("create")}
-                className="btn-blue px-3 py-1.5 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Tambah
-              </button>
+            </HStack>
+            {testimonials.length === 0 ? (
+              <EmptyState
+                title="Belum ada testimoni"
+                description="Tambahkan testimoni klien untuk ditampilkan di landing page."
+                headingLevel={3}
+                isCompact
+              />
+            ) : (
+              <VStack gap={3}>
+                {testimonials.map((t) => (
+                  <Card key={t.id} variant="muted" padding={4}>
+                    <VStack gap={2}>
+                      <HStack gap={2} hAlign="between" vAlign="start">
+                        <VStack gap={1}>
+                          <HStack gap={0.5}>
+                            {Array.from({ length: Math.min(5, Math.max(1, t.rating)) }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className="h-3 w-3 fill-brand-amber text-brand-amber"
+                                aria-hidden="true"
+                              />
+                            ))}
+                            <span className="sr-only">Rating {t.rating} dari 5</span>
+                          </HStack>
+                          <Text type="supporting" weight="bold">
+                            {t.clientName} ·{" "}
+                            <span className="font-normal text-ink-secondary">
+                              {t.clientRole}, {t.companyName}
+                            </span>
+                          </Text>
+                        </VStack>
+                        {canWrite && (
+                          <HStack gap={1.5}>
+                            <IconButton
+                              label="Edit testimoni"
+                              icon={<Pencil className="h-3 w-3" />}
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setTestimonialModal(t)}
+                            />
+                            <IconButton
+                              label="Hapus testimoni"
+                              icon={<Trash2 className="h-3 w-3" />}
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setDeleteTarget({ kind: "testimonial", item: t })}
+                            />
+                          </HStack>
+                        )}
+                      </HStack>
+                      <Text type="supporting" color="secondary">
+                        “{t.quote}”
+                      </Text>
+                    </VStack>
+                  </Card>
+                ))}
+              </VStack>
             )}
-          </div>
-          <div className="mt-4 space-y-3">
-            {testimonials.map((t) => (
-              <div key={t.id} className="rounded-2xl border border-line bg-elevated/50 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: Math.min(5, Math.max(1, t.rating)) }).map((_, i) => (
-                        <Star key={i} className="h-3 w-3 fill-brand-amber text-brand-amber" />
-                      ))}
-                    </div>
-                    <p className="mt-1 text-xs font-bold text-ink">
-                      {t.clientName} ·{" "}
-                      <span className="font-normal text-ink-secondary">
-                        {t.clientRole}, {t.companyName}
-                      </span>
-                    </p>
-                  </div>
-                  {canWrite && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setTestimonialModal(t)}
-                        aria-label="Edit testimoni"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface text-brand-blue hover:border-brand-blue"
-                      >
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget({ kind: "testimonial", item: t })}
-                        aria-label="Hapus testimoni"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface text-rose-500 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">“{t.quote}”</p>
-              </div>
-            ))}
-          </div>
-        </div>
+          </VStack>
+        </Card>
 
-        {/* FAQs */}
-        <div className="surface-card rounded-3xl p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-ink">FAQ ({faqs.length})</h2>
-            {canWrite && (
-              <button
-                type="button"
-                onClick={() => setFaqModal("create")}
-                className="btn-blue px-3 py-1.5 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Tambah
-              </button>
+        <Card>
+          <VStack gap={4}>
+            <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+              <Heading level={2}>FAQ ({faqs.length})</Heading>
+              {canWrite && (
+                <Button
+                  label="Tambah"
+                  variant="brand-blue"
+                  size="sm"
+                  icon={<Plus className="h-3.5 w-3.5" />}
+                  onClick={() => setFaqModal("create")}
+                />
+              )}
+            </HStack>
+            {faqs.length === 0 ? (
+              <EmptyState
+                title="Belum ada FAQ"
+                description="Tambahkan pertanyaan yang sering ditanyakan klien."
+                headingLevel={3}
+                isCompact
+              />
+            ) : (
+              <VStack gap={3}>
+                {faqs.map((f) => (
+                  <Card key={f.id} variant="muted" padding={4}>
+                    <VStack gap={2}>
+                      <HStack gap={2} hAlign="between" vAlign="start">
+                        <Text type="supporting" weight="bold">
+                          {f.question}
+                        </Text>
+                        {canWrite && (
+                          <HStack gap={1.5} className="shrink-0">
+                            <IconButton
+                              label="Edit FAQ"
+                              icon={<Pencil className="h-3 w-3" />}
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setFaqModal(f)}
+                            />
+                            <IconButton
+                              label="Hapus FAQ"
+                              icon={<Trash2 className="h-3 w-3" />}
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setDeleteTarget({ kind: "faq", item: f })}
+                            />
+                          </HStack>
+                        )}
+                      </HStack>
+                      <Text type="supporting" color="secondary">
+                        {f.answer}
+                      </Text>
+                    </VStack>
+                  </Card>
+                ))}
+              </VStack>
             )}
-          </div>
-          <div className="mt-4 space-y-3">
-            {faqs.map((f) => (
-              <div key={f.id} className="rounded-2xl border border-line bg-elevated/50 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-bold text-ink">{f.question}</p>
-                  {canWrite && (
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setFaqModal(f)}
-                        aria-label="Edit FAQ"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface text-brand-blue hover:border-brand-blue"
-                      >
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget({ kind: "faq", item: f })}
-                        aria-label="Hapus FAQ"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-surface text-rose-500 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{f.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+          </VStack>
+        </Card>
+      </Grid>
 
-      {/* SERVICE CREATE/EDIT MODAL */}
       <AdminModal
         open={Boolean(serviceModal)}
         onClose={() => !submitting && setServiceModal(null)}
@@ -475,106 +561,75 @@ export function CmsManager({
           >
             {serviceModal !== "create" && <input type="hidden" name="id" value={serviceModal.id} />}
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">Nama Layanan *</label>
-              <input
+              <TextField
+                label="Nama Layanan"
                 name="title"
                 required
                 defaultValue={serviceModal === "create" ? "" : serviceModal.title}
-                className="input-field"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Harga Mulai</label>
-              <input
-                name="startingPrice"
-                defaultValue={serviceModal === "create" ? "Mulai Rp 3,5 Jt" : serviceModal.startingPrice}
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Urutan</label>
-              <input
-                name="sortOrder"
-                type="number"
-                defaultValue={serviceModal === "create" ? services.length + 1 : serviceModal.sortOrder}
-                className="input-field font-mono"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Ikon</label>
-              <select
-                name="iconName"
-                defaultValue={serviceModal === "create" ? "Code2" : serviceModal.iconName}
-                className="input-field"
-              >
-                <option value="Rocket">Rocket</option>
-                <option value="Code2">Code2</option>
-                <option value="Layers">Layers</option>
-                <option value="Sparkles">Sparkles</option>
-                <option value="Globe">Globe</option>
-                <option value="Database">Database</option>
-                <option value="Smartphone">Smartphone</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Warna Aksen</label>
-              <select
-                name="accentColor"
-                defaultValue={serviceModal === "create" ? "blue" : serviceModal.accentColor}
-                className="input-field"
-              >
-                <option value="blue">Biru KodeLokal</option>
-                <option value="orange">Oranye KodeLokal</option>
-              </select>
-            </div>
+            <TextField
+              label="Harga Mulai"
+              name="startingPrice"
+              defaultValue={serviceModal === "create" ? "Mulai Rp 3,5 Jt" : serviceModal.startingPrice}
+            />
+            <NumberField
+              label="Urutan"
+              name="sortOrder"
+              min={0}
+              defaultValue={serviceModal === "create" ? services.length + 1 : serviceModal.sortOrder}
+            />
+            <SelectField
+              label="Ikon"
+              name="iconName"
+              options={ICON_OPTIONS}
+              defaultValue={serviceModal === "create" ? "Code2" : serviceModal.iconName}
+            />
+            <SelectField
+              label="Warna Aksen"
+              name="accentColor"
+              options={ACCENT_OPTIONS}
+              defaultValue={serviceModal === "create" ? "blue" : serviceModal.accentColor}
+            />
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">Deskripsi Singkat *</label>
-              <textarea
+              <TextAreaField
+                label="Deskripsi Singkat"
                 name="shortDescription"
                 required
                 rows={2}
                 defaultValue={serviceModal === "create" ? "" : serviceModal.shortDescription}
-                className="input-field"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">
-                Fitur Unggulan (1 baris per poin)
-              </label>
-              <textarea
+              <TextAreaField
+                label="Fitur Unggulan (1 baris per poin)"
                 name="features"
                 rows={4}
                 defaultValue={
                   serviceModal === "create" ? "" : (serviceModal.features ?? []).join("\n")
                 }
-                className="input-field text-xs"
               />
             </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
-              <button
-                type="button"
-                disabled={submitting}
+            <HStack gap={2} justify="end" className="border-t border-line pt-4 sm:col-span-2">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setServiceModal(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Layanan"
-                )}
-              </button>
-            </div>
+              />
+              <Button
+                label="Simpan Layanan"
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* TESTIMONIAL CREATE/EDIT MODAL */}
       <AdminModal
         open={Boolean(testimonialModal)}
         onClose={() => !submitting && setTestimonialModal(null)}
@@ -591,81 +646,60 @@ export function CmsManager({
               <input type="hidden" name="id" value={testimonialModal.id} />
             )}
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Nama Klien *</label>
-                <input
-                  name="clientName"
-                  required
-                  defaultValue={testimonialModal === "create" ? "" : testimonialModal.clientName}
-                  className="input-field"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Perusahaan *</label>
-                <input
-                  name="companyName"
-                  required
-                  defaultValue={testimonialModal === "create" ? "" : testimonialModal.companyName}
-                  className="input-field"
-                />
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Jabatan</label>
-                <input
-                  name="clientRole"
-                  defaultValue={testimonialModal === "create" ? "Founder" : testimonialModal.clientRole}
-                  className="input-field"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Rating (1-5)</label>
-                <input
-                  name="rating"
-                  type="number"
-                  min={1}
-                  max={5}
-                  defaultValue={testimonialModal === "create" ? 5 : testimonialModal.rating}
-                  className="input-field font-mono"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Kutipan Testimoni *</label>
-              <textarea
-                name="quote"
+              <TextField
+                label="Nama Klien"
+                name="clientName"
                 required
-                rows={3}
-                defaultValue={testimonialModal === "create" ? "" : testimonialModal.quote}
-                className="input-field"
+                defaultValue={testimonialModal === "create" ? "" : testimonialModal.clientName}
+              />
+              <TextField
+                label="Perusahaan"
+                name="companyName"
+                required
+                defaultValue={testimonialModal === "create" ? "" : testimonialModal.companyName}
               />
             </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => setTestimonialModal(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Testimoni"
-                )}
-              </button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                label="Jabatan"
+                name="clientRole"
+                defaultValue={testimonialModal === "create" ? "Founder" : testimonialModal.clientRole}
+              />
+              <NumberField
+                label="Rating (1-5)"
+                name="rating"
+                min={1}
+                max={5}
+                defaultValue={testimonialModal === "create" ? 5 : testimonialModal.rating}
+              />
             </div>
+            <TextAreaField
+              label="Kutipan Testimoni"
+              name="quote"
+              required
+              rows={3}
+              defaultValue={testimonialModal === "create" ? "" : testimonialModal.quote}
+            />
+            <HStack gap={2} justify="end" className="border-t border-line pt-4">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
+                onClick={() => setTestimonialModal(null)}
+              />
+              <Button
+                label="Simpan Testimoni"
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* FAQ CREATE/EDIT MODAL */}
       <AdminModal
         open={Boolean(faqModal)}
         onClose={() => !submitting && setFaqModal(null)}
@@ -679,59 +713,45 @@ export function CmsManager({
             className="space-y-4"
           >
             {faqModal !== "create" && <input type="hidden" name="id" value={faqModal.id} />}
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Pertanyaan *</label>
-              <input
-                name="question"
-                required
-                defaultValue={faqModal === "create" ? "" : faqModal.question}
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Jawaban *</label>
-              <textarea
-                name="answer"
-                required
-                rows={4}
-                defaultValue={faqModal === "create" ? "" : faqModal.answer}
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Urutan</label>
-              <input
-                name="sortOrder"
-                type="number"
-                defaultValue={faqModal === "create" ? faqs.length + 1 : faqModal.sortOrder}
-                className="input-field font-mono"
-              />
-            </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
-              <button
-                type="button"
-                disabled={submitting}
+            <TextField
+              label="Pertanyaan"
+              name="question"
+              required
+              defaultValue={faqModal === "create" ? "" : faqModal.question}
+            />
+            <TextAreaField
+              label="Jawaban"
+              name="answer"
+              required
+              rows={4}
+              defaultValue={faqModal === "create" ? "" : faqModal.answer}
+            />
+            <NumberField
+              label="Urutan"
+              name="sortOrder"
+              min={0}
+              defaultValue={faqModal === "create" ? faqs.length + 1 : faqModal.sortOrder}
+            />
+            <HStack gap={2} justify="end" className="border-t border-line pt-4">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setFaqModal(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan FAQ"
-                )}
-              </button>
-            </div>
+              />
+              <Button
+                label="Simpan FAQ"
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* UNIFIED DELETE CONFIRM MODAL */}
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -750,6 +770,6 @@ export function CmsManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }

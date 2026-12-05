@@ -1,24 +1,30 @@
-import { Loader2 } from "lucide-react";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Text } from "@astryxdesign/core/Text";
 
 export default function AdminLoading() {
   return (
-    <div className="space-y-6 animate-pulse">
-      <div className="flex items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="h-3 w-28 rounded-full bg-subtle" />
-          <div className="h-8 w-64 rounded-xl bg-subtle" />
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-xl bg-subtle px-4 py-2 text-xs font-semibold text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-brand-blue" />
-          Memuat data...
-        </div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="h-48 rounded-3xl bg-subtle/80" />
-        <div className="h-48 rounded-3xl bg-subtle/80" />
-        <div className="h-48 rounded-3xl bg-subtle/80" />
-        <div className="h-48 rounded-3xl bg-subtle/80" />
-      </div>
-    </div>
+    <VStack gap={6}>
+      <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
+        <VStack gap={2}>
+          <Skeleton width={112} height={12} radius="rounded" />
+          <Skeleton width={256} height={32} radius="rounded" />
+        </VStack>
+        <HStack gap={2} vAlign="center">
+          <Spinner size="sm" />
+          <Text type="supporting" color="secondary">
+            Memuat data...
+          </Text>
+        </HStack>
+      </HStack>
+
+      <Grid columns={{ minWidth: 260 }} gap={4}>
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} width="100%" height={192} radius="rounded" />
+        ))}
+      </Grid>
+    </VStack>
   );
 }

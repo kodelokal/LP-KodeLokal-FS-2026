@@ -2,7 +2,20 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Check, Minus, Loader2 } from "lucide-react";
+import { Plus, Pencil, Check, Minus } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHeaderCell,
+  TableBody,
+  TableCell,
+} from "@astryxdesign/core/Table";
 import type { SafeUser } from "@/lib/auth";
 import { ALL_ROLES, ROLE_META, hasPermission } from "@/lib/rbac";
 import {
@@ -11,6 +24,20 @@ import {
   toggleUserActiveAction,
 } from "@/actions/users";
 import { AdminModal, AdminToast, useAdminToast } from "@/components/admin/AdminModal";
+import { TextField, SelectField } from "@/components/admin/AdminFields";
+import { RoleBadge } from "@/components/admin/AdminBadges";
+
+const PERMISSION_COLUMNS: { label: string; perm: Parameters<typeof hasPermission>[1] }[] = [
+  { label: "CMS & Konten", perm: "cms:write" },
+  { label: "Portofolio", perm: "portfolio:write" },
+  { label: "Struktur Tim", perm: "team:write" },
+  { label: "Project Client", perm: "projects:write" },
+  { label: "Worker Hub", perm: "workers:self" },
+  { label: "Inquiry", perm: "inquiries:write" },
+  { label: "Kelola User", perm: "users:manage" },
+];
+
+const ROLE_OPTIONS = ALL_ROLES.map((r) => ({ value: r, label: `${r} — ${ROLE_META[r].label}` }));
 
 export function RolesManager({
   actorId,
@@ -77,69 +104,51 @@ export function RolesManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-brand-blue uppercase">
+    <VStack gap={8}>
+      <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
+        <VStack gap={1}>
+          <Text type="label" color="accent" weight="bold">
             Fondasi Multi-Role &amp; RBAC
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Manajemen Akun &amp; Matriks Role
-          </h1>
-          <p className="mt-1 text-sm text-ink-secondary">
+          </Text>
+          <Heading level={1}>Manajemen Akun &amp; Matriks Role</Heading>
+          <Text type="body" color="secondary">
             Dukungan penuh untuk struktur role KodeLokal: CEO, CTO, Admin, PM, Marketing, Worker,
             dan Client.
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {canManage && (
-          <button
-            type="button"
+          <Button
+            label="Tambah Akun Tim"
+            variant="primary"
+            icon={<Plus className="h-4 w-4" />}
             onClick={() => setCreateOpen(true)}
-            className="btn-primary shrink-0 text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Akun Tim
-          </button>
+          />
         )}
-      </div>
+      </HStack>
 
-      {/* Role Permission Matrix */}
-      <div className="surface-card overflow-hidden rounded-3xl p-6">
-        <h2 className="text-base font-bold text-ink">Matriks Hak Akses Role</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-line text-ink-muted">
-                <th className="py-2.5 pr-4 font-bold">Role</th>
-                <th className="px-3 py-2.5 text-center font-bold">CMS &amp; Konten</th>
-                <th className="px-3 py-2.5 text-center font-bold">Portofolio</th>
-                <th className="px-3 py-2.5 text-center font-bold">Struktur Tim</th>
-                <th className="px-3 py-2.5 text-center font-bold">Project Client</th>
-                <th className="px-3 py-2.5 text-center font-bold">Worker Hub</th>
-                <th className="px-3 py-2.5 text-center font-bold">Inquiry</th>
-                <th className="px-3 py-2.5 text-center font-bold">Kelola User</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {ALL_ROLES.map((role) => {
-                const meta = ROLE_META[role];
-                const perms = [
-                  hasPermission(role, "cms:write"),
-                  hasPermission(role, "portfolio:write"),
-                  hasPermission(role, "team:write"),
-                  hasPermission(role, "projects:write"),
-                  hasPermission(role, "workers:self"),
-                  hasPermission(role, "inquiries:write"),
-                  hasPermission(role, "users:manage"),
-                ];
-                return (
-                  <tr key={role}>
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${meta.badgeClass}`}
-                        >
+      <Card padding={0}>
+        <VStack gap={4} className="p-6 pb-0">
+          <Heading level={2}>Matriks Hak Akses Role</Heading>
+        </VStack>
+        <Table aria-label="Matriks hak akses role" density="compact">
+          <TableHeader>
+            <TableRow isHeaderRow>
+              <TableHeaderCell>Role</TableHeaderCell>
+              {PERMISSION_COLUMNS.map((col) => (
+                <TableHeaderCell key={col.label}>{col.label}</TableHeaderCell>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {ALL_ROLES.map((role) => {
+              const meta = ROLE_META[role];
+              return (
+                <TableRow key={role}>
+                  <TableCell>
+                    <VStack gap={1}>
+                      <HStack gap={2} vAlign="center">
+                        <span className="rounded-md bg-subtle px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
                           {role}
                         </span>
                         {meta.isSoon && (
@@ -147,99 +156,89 @@ export function RolesManager({
                             Soon
                           </span>
                         )}
-                      </div>
-                      <p className="mt-1 text-[11px] text-ink-muted">{meta.shortDesc}</p>
-                    </td>
-                    {perms.map((allowed, idx) => (
-                      <td key={idx} className="px-3 py-3 text-center">
-                        {allowed ? (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                            <Check className="h-3.5 w-3.5" />
+                      </HStack>
+                      <Text type="supporting" color="secondary">
+                        {meta.shortDesc}
+                      </Text>
+                    </VStack>
+                  </TableCell>
+                  {PERMISSION_COLUMNS.map((col) => (
+                    <TableCell key={col.label}>
+                      {hasPermission(role, col.perm) ? (
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="sr-only">Diizinkan</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex h-6 w-6 items-center justify-center">
+                          <Minus className="h-4 w-4 text-line-strong" aria-hidden="true" />
+                          <span className="sr-only">Tidak diizinkan</span>
+                        </span>
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Daftar Akun Terdaftar ({allUsers.length})</Heading>
+          <VStack gap={3}>
+            {allUsers.map((u) => {
+              const isToggling = togglingId === u.id;
+              return (
+                <Card key={u.id} variant="muted" padding={4}>
+                  <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+                    <VStack gap={1}>
+                      <HStack gap={2} wrap="wrap" vAlign="center">
+                        <Text type="body" weight="bold">
+                          {u.name}
+                        </Text>
+                        <RoleBadge role={u.role} />
+                        {!u.isActive && (
+                          <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                            Nonaktif
                           </span>
-                        ) : (
-                          <Minus className="mx-auto h-4 w-4 text-line-strong" />
                         )}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                      </HStack>
+                      <Text type="supporting" color="secondary">
+                        {u.email} · {u.title}
+                      </Text>
+                    </VStack>
 
-      {/* Registered Users */}
-      <div className="surface-card rounded-3xl p-6">
-        <h2 className="text-base font-bold text-ink">Daftar Akun Terdaftar ({allUsers.length})</h2>
-        <div className="mt-4 space-y-3">
-          {allUsers.map((u) => {
-            const isToggling = togglingId === u.id;
-            return (
-              <div
-                key={u.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/60 p-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-ink">{u.name}</p>
-                    <span
-                      className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-                        ROLE_META[u.role].badgeClass
-                      }`}
-                    >
-                      {u.role}
-                    </span>
-                    {!u.isActive && (
-                      <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-                        Nonaktif
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-ink-secondary">
-                    {u.email} · {u.title}
-                  </p>
-                </div>
+                    {canManage && (
+                      <HStack gap={2} wrap="wrap">
+                        <Button
+                          label="Edit Role & Akun"
+                          variant="brand-blue"
+                          size="sm"
+                          icon={<Pencil className="h-3.5 w-3.5" />}
+                          onClick={() => setEditing(u)}
+                        />
 
-                {canManage && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(u)}
-                      className="btn-blue px-3 py-1.5 text-xs"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      Edit Role &amp; Akun
-                    </button>
-
-                    {u.id !== actorId && (
-                      <button
-                        type="button"
-                        disabled={isToggling}
-                        onClick={() => handleToggleActive(u)}
-                        className="btn-secondary px-3 py-1.5 text-xs disabled:opacity-60"
-                      >
-                        {isToggling ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Memproses...
-                          </>
-                        ) : u.isActive ? (
-                          "Nonaktifkan"
-                        ) : (
-                          "Aktifkan"
+                        {u.id !== actorId && (
+                          <Button
+                            label={u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                            variant="secondary"
+                            size="sm"
+                            isLoading={isToggling}
+                            onClick={() => handleToggleActive(u)}
+                          />
                         )}
-                      </button>
+                      </HStack>
                     )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                  </HStack>
+                </Card>
+              );
+            })}
+          </VStack>
+        </VStack>
+      </Card>
 
-      {/* CREATE USER MODAL */}
       <AdminModal
         open={createOpen}
         onClose={() => !submitting && setCreateOpen(false)}
@@ -247,73 +246,45 @@ export function RolesManager({
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleCreate} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Lengkap *</label>
-            <input name="name" required placeholder="Nama anggota tim" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Email *</label>
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="nama@kodelokal.store"
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">
-              Password (min. 8 karakter) *
-            </label>
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={8}
-              placeholder="Minimal 8 karakter"
-              className="input-field"
-            />
-          </div>
+          <TextField label="Nama Lengkap" name="name" required placeholder="Nama anggota tim" />
+          <TextField
+            label="Email"
+            name="email"
+            type="email"
+            required
+            placeholder="nama@kodelokal.store"
+          />
+          <TextField
+            label="Password (min. 8 karakter)"
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            placeholder="Minimal 8 karakter"
+          />
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Role</label>
-              <select name="role" defaultValue="PM" className="input-field">
-                {ALL_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r} — {ROLE_META[r].label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Jabatan</label>
-              <input name="title" placeholder="Project Manager" className="input-field" />
-            </div>
+            <SelectField label="Role" name="role" options={ROLE_OPTIONS} defaultValue="PM" />
+            <TextField label="Jabatan" name="title" placeholder="Project Manager" />
           </div>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
-            <button
-              type="button"
-              disabled={submitting}
+          <HStack gap={2} justify="end" className="border-t border-line pt-4">
+            <Button
+              label="Batal"
+              variant="secondary"
+              size="sm"
+              isDisabled={submitting}
               onClick={() => setCreateOpen(false)}
-              className="btn-secondary px-4 py-2 text-xs"
-            >
-              Batal
-            </button>
-            <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">
-              {submitting ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Membuat...
-                </>
-              ) : (
-                "Buat Akun"
-              )}
-            </button>
-          </div>
+            />
+            <Button
+              label="Buat Akun"
+              type="submit"
+              variant="primary"
+              size="sm"
+              isLoading={submitting}
+            />
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* EDIT USER MODAL */}
       <AdminModal
         open={Boolean(editing)}
         onClose={() => !submitting && setEditing(null)}
@@ -324,63 +295,45 @@ export function RolesManager({
         {editing && (
           <form key={editing.id} onSubmit={handleUpdate} className="space-y-4">
             <input type="hidden" name="id" value={editing.id} />
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Nama Lengkap *</label>
-              <input name="name" required defaultValue={editing.name} className="input-field" />
-            </div>
+            <TextField label="Nama Lengkap" name="name" required defaultValue={editing.name} />
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Role</label>
-                <select name="role" defaultValue={editing.role} className="input-field">
-                  {ALL_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r} — {ROLE_META[r].label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Jabatan</label>
-                <input name="title" defaultValue={editing.title} className="input-field" />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">
-                Reset Password (opsional, kosongkan jika tidak diubah)
-              </label>
-              <input
-                name="password"
-                type="password"
-                minLength={8}
-                placeholder="Isi password baru minimal 8 karakter..."
-                className="input-field"
+              <SelectField
+                label="Role"
+                name="role"
+                options={ROLE_OPTIONS}
+                defaultValue={editing.role}
               />
+              <TextField label="Jabatan" name="title" defaultValue={editing.title} />
             </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
-              <button
-                type="button"
-                disabled={submitting}
+            <TextField
+              label="Reset Password (opsional)"
+              name="password"
+              type="password"
+              minLength={8}
+              placeholder="Isi password baru minimal 8 karakter..."
+              description="Kosongkan jika tidak diubah."
+            />
+            <HStack gap={2} justify="end" className="border-t border-line pt-4">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setEditing(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Perubahan"
-                )}
-              </button>
-            </div>
+              />
+              <Button
+                label="Simpan Perubahan"
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }

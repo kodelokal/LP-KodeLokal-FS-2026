@@ -2,9 +2,17 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Phone, Building2, FolderPlus, Trash2, Loader2 } from "lucide-react";
+import { Mail, Phone, Building2, FolderPlus, Trash2 } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Selector } from "@astryxdesign/core/Selector";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import type { Inquiry, InquiryStatus } from "@/db/schema";
-import { INQUIRY_STATUS_META } from "@/lib/rbac";
 import {
   updateInquiryStatusAction,
   convertInquiryToProjectAction,
@@ -15,6 +23,15 @@ import {
   AdminToast,
   useAdminToast,
 } from "@/components/admin/AdminModal";
+import { InquiryStatusBadge } from "@/components/admin/AdminBadges";
+
+const STATUS_OPTIONS = [
+  { value: "NEW", label: "Baru" },
+  { value: "CONTACTED", label: "Sudah Dihubungi" },
+  { value: "PROPOSAL", label: "Proposal Dikirim" },
+  { value: "CONVERTED", label: "Jadi Project" },
+  { value: "ARCHIVED", label: "Diarsipkan" },
+];
 
 export function InquiriesManager({
   list,
@@ -73,135 +90,124 @@ export function InquiriesManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="text-xs font-bold tracking-widest text-brand-blue uppercase">
+    <VStack gap={8}>
+      <VStack gap={1}>
+        <Text type="label" color="accent" weight="bold">
           Prospek &amp; Konsultasi Masuk
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Inbox Inquiry Landing Page
-        </h1>
-        <p className="mt-1 text-sm text-ink-secondary">
+        </Text>
+        <Heading level={1}>Inbox Inquiry Landing Page</Heading>
+        <Text type="body" color="secondary">
           Semua pesan dari formulir konsultasi di beranda langsung masuk ke sini dan bisa
           dikonversi 1-klik menjadi Project Client.
-        </p>
-      </div>
+        </Text>
+      </VStack>
 
-      <div className="space-y-4">
-        {list.map((inq) => {
-          const isStatusBusy = busyStatusId === inq.id;
-          const isConverting = convertingId === inq.id;
+      {list.length === 0 ? (
+        <EmptyState
+          title="Belum ada pesan konsultasi masuk"
+          description="Pesan dari formulir konsultasi di beranda akan muncul di sini."
+          headingLevel={3}
+        />
+      ) : (
+        <VStack gap={4}>
+          {list.map((inq) => {
+            const isStatusBusy = busyStatusId === inq.id;
+            const isConverting = convertingId === inq.id;
 
-          return (
-            <div key={inq.id} className="surface-card rounded-3xl p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        INQUIRY_STATUS_META[inq.status].badgeClass
-                      }`}
-                    >
-                      {INQUIRY_STATUS_META[inq.status].label}
-                    </span>
-                    <span className="rounded-lg bg-subtle px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
-                      {inq.serviceInterest}
-                    </span>
-                    {inq.budgetRange && (
-                      <span className="rounded-lg bg-elevated px-2.5 py-0.5 font-mono text-xs text-ink-secondary">
-                        {inq.budgetRange}
-                      </span>
-                    )}
-                  </div>
+            return (
+              <Card key={inq.id}>
+                <VStack gap={4}>
+                  <HStack gap={4} hAlign="between" vAlign="start" wrap="wrap">
+                    <VStack gap={2}>
+                      <HStack gap={2} wrap="wrap">
+                        <InquiryStatusBadge status={inq.status} />
+                        <span className="rounded-lg bg-subtle px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
+                          {inq.serviceInterest}
+                        </span>
+                        {inq.budgetRange && (
+                          <span className="rounded-lg bg-elevated px-2.5 py-0.5 font-mono text-xs text-ink-secondary">
+                            {inq.budgetRange}
+                          </span>
+                        )}
+                      </HStack>
 
-                  <h2 className="mt-2.5 text-lg font-extrabold text-ink">{inq.name}</h2>
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-secondary">
-                    <span className="inline-flex items-center gap-1">
-                      <Mail className="h-3.5 w-3.5 text-brand-blue" />
-                      {inq.email}
-                    </span>
-                    {inq.phone && (
-                      <span className="inline-flex items-center gap-1">
-                        <Phone className="h-3.5 w-3.5 text-brand-orange" />
-                        {inq.phone}
-                      </span>
-                    )}
-                    {inq.company && (
-                      <span className="inline-flex items-center gap-1">
-                        <Building2 className="h-3.5 w-3.5 text-ink-muted" />
-                        {inq.company}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                      <Heading level={2}>{inq.name}</Heading>
+                      <HStack gap={4} wrap="wrap">
+                        <HStack gap={1}>
+                          <Mail className="h-3.5 w-3.5 text-brand-blue" />
+                          <Text type="supporting" color="secondary">
+                            {inq.email}
+                          </Text>
+                        </HStack>
+                        {inq.phone && (
+                          <HStack gap={1}>
+                            <Phone className="h-3.5 w-3.5 text-brand-orange" />
+                            <Text type="supporting" color="secondary">
+                              {inq.phone}
+                            </Text>
+                          </HStack>
+                        )}
+                        {inq.company && (
+                          <HStack gap={1}>
+                            <Building2 className="h-3.5 w-3.5 text-ink-muted" />
+                            <Text type="supporting" color="secondary">
+                              {inq.company}
+                            </Text>
+                          </HStack>
+                        )}
+                      </HStack>
+                    </VStack>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {canWrite && (
-                    <div className="relative flex items-center gap-1.5">
-                      {isStatusBusy && <Loader2 className="h-4 w-4 animate-spin text-brand-blue" />}
-                      <select
-                        aria-label={`Ubah status inquiry ${inq.name}`}
-                        disabled={isStatusBusy}
-                        value={inq.status}
-                        onChange={(e) => handleStatusChange(inq, e.target.value as InquiryStatus)}
-                        className="input-field py-1.5 text-xs disabled:opacity-60"
-                      >
-                        <option value="NEW">Baru</option>
-                        <option value="CONTACTED">Sudah Dihubungi</option>
-                        <option value="PROPOSAL">Proposal Dikirim</option>
-                        <option value="CONVERTED">Jadi Project</option>
-                        <option value="ARCHIVED">Diarsipkan</option>
-                      </select>
-                    </div>
-                  )}
-
-                  {canConvert && inq.status !== "CONVERTED" && (
-                    <button
-                      type="button"
-                      disabled={isConverting}
-                      onClick={() => handleConvert(inq)}
-                      className="btn-primary px-3.5 py-2 text-xs disabled:opacity-60"
-                    >
-                      {isConverting ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Mengonversi...
-                        </>
-                      ) : (
-                        <>
-                          <FolderPlus className="h-3.5 w-3.5" />
-                          Konversi jadi Project
-                        </>
+                    <HStack gap={2} wrap="wrap">
+                      {canWrite && (
+                        <HStack gap={2} vAlign="center">
+                          {isStatusBusy && <Spinner size="sm" />}
+                          <div className="min-w-[180px]">
+                            <Selector
+                              label={`Ubah status inquiry ${inq.name}`}
+                              isLabelHidden
+                              size="sm"
+                              options={STATUS_OPTIONS}
+                              value={inq.status}
+                              isDisabled={isStatusBusy}
+                              onChange={(next) => handleStatusChange(inq, (next ?? "NEW") as InquiryStatus)}
+                            />
+                          </div>
+                        </HStack>
                       )}
-                    </button>
-                  )}
 
-                  {canWrite && (
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(inq)}
-                      aria-label={`Hapus inquiry ${inq.name}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
+                      {canConvert && inq.status !== "CONVERTED" && (
+                        <Button
+                          label="Konversi jadi Project"
+                          variant="primary"
+                          size="sm"
+                          icon={<FolderPlus className="h-3.5 w-3.5" />}
+                          isLoading={isConverting}
+                          onClick={() => handleConvert(inq)}
+                        />
+                      )}
 
-              <p className="mt-4 rounded-2xl bg-elevated p-4 text-sm leading-relaxed text-ink">
-                {inq.message}
-              </p>
-            </div>
-          );
-        })}
+                      {canWrite && (
+                        <IconButton
+                          label={`Hapus inquiry ${inq.name}`}
+                          icon={<Trash2 className="h-3.5 w-3.5" />}
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setDeleting(inq)}
+                        />
+                      )}
+                    </HStack>
+                  </HStack>
 
-        {list.length === 0 && (
-          <div className="surface-card rounded-3xl p-10 text-center text-sm text-ink-muted">
-            Belum ada pesan konsultasi masuk.
-          </div>
-        )}
-      </div>
+                  <Card variant="muted" padding={4}>
+                    <Text type="body">{inq.message}</Text>
+                  </Card>
+                </VStack>
+              </Card>
+            );
+          })}
+        </VStack>
+      )}
 
       <ConfirmDeleteModal
         open={Boolean(deleting)}
@@ -213,6 +219,6 @@ export function InquiriesManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }

@@ -1,9 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Upload, X, Loader2, ImagePlus, CheckCircle2 } from "lucide-react";
+import { Upload, X, ImagePlus, CheckCircle2 } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { TextInput } from "@astryxdesign/core/TextInput";
 
 type UploadFolder = "portfolio" | "team" | "general";
+
+/**
+ * Cloudinary upload widgets. The upload logic (POST /api/upload, folder, the
+ * hidden form value the server actions read) is unchanged; only the controls
+ * are Astryx primitives now.
+ */
 
 export function CloudinarySingleUpload({
   name,
@@ -85,24 +93,15 @@ export function CloudinarySingleUpload({
 
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={uploading}
+            <Button
+              label={url ? "Ganti Foto" : label}
+              variant="secondary"
+              size="sm"
+              icon={<Upload className="h-3.5 w-3.5" />}
+              isLoading={uploading}
+              isDisabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="btn-secondary px-3 py-1.5 text-xs disabled:opacity-60"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-blue" />
-                  Mengunggah ke Cloudinary...
-                </>
-              ) : (
-                <>
-                  <Upload className="h-3.5 w-3.5 text-brand-blue" />
-                  {url ? "Ganti Foto" : label}
-                </>
-              )}
-            </button>
+            />
             {url && url.includes("res.cloudinary.com") && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -111,12 +110,14 @@ export function CloudinarySingleUpload({
             )}
           </div>
 
-          <input
-            type="text"
+          <TextInput
+            label="URL gambar"
+            isLabelHidden
+            size="sm"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={setUrl}
             placeholder="Atau tempel URL gambar..."
-            className="input-field py-1 text-[11px] font-mono"
+            width="100%"
           />
         </div>
       </div>
@@ -186,24 +187,15 @@ export function CloudinaryMultiUpload({
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={uploading}
+        <Button
+          label="Upload Gambar Galeri (Bisa Pilih Banyak)"
+          variant="secondary"
+          size="sm"
+          icon={<ImagePlus className="h-3.5 w-3.5" />}
+          isLoading={uploading}
+          isDisabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="btn-secondary px-3.5 py-2 text-xs disabled:opacity-60"
-        >
-          {uploading ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-orange" />
-              Mengunggah ke Cloudinary...
-            </>
-          ) : (
-            <>
-              <ImagePlus className="h-3.5 w-3.5 text-brand-orange" />
-              Upload Gambar Galeri (Bisa Pilih Banyak)
-            </>
-          )}
-        </button>
+        />
         <span className="text-[11px] text-ink-muted">
           {urls.length} gambar di galeri detail portofolio
         </span>
