@@ -43,17 +43,26 @@ export function AdminModal({
       purpose="form"
       padding={0}
     >
-      <div className="flex max-h-[90dvh] flex-col">
-        <DialogHeader
-          title={title}
-          subtitle={subtitle}
-          onOpenChange={(isOpen) => {
-            if (!isOpen) onClose();
-          }}
-          hasDivider
-        />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
-      </div>
+      {/*
+        Astryx Dialog keeps its children mounted and only hides them with CSS,
+        so an unconditional form would keep its input values after the user
+        cancels — reopening and saving would submit the cancelled data. Gating
+        on `open` unmounts the form on close (as the old framer-motion modal
+        did) so every open starts from a clean defaultValue.
+      */}
+      {open && (
+        <div className="flex max-h-[90dvh] flex-col">
+          <DialogHeader
+            title={title}
+            subtitle={subtitle}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) onClose();
+            }}
+            hasDivider
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        </div>
+      )}
     </Dialog>
   );
 }
