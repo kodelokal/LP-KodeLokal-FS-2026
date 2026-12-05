@@ -1,4 +1,8 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -64,6 +68,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Section watermarks are wider than a 375px phone; clip (not hidden) keeps sticky nav working. */
+  overflow-x: clip;
 }
 
 body {

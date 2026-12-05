@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Compass, ArrowRight, CheckCircle2 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Button } from "@astryxdesign/core/Button";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 
 const WORKFLOW_STEPS = [
   {
@@ -90,29 +91,25 @@ export function WorkflowSection() {
         />
 
         {/* Stepper Bar */}
-        <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2">
-          {WORKFLOW_STEPS.map((s, idx) => {
-            const isActive = idx === activeIdx;
-            return (
-              <button
-                key={s.step}
-                type="button"
-                onClick={() => setActiveIdx(idx)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                  isActive
-                    ? "bg-brand-blue text-white shadow-sm"
-                    : "border border-line bg-surface text-ink-secondary hover:border-brand-blue hover:text-ink"
-                }`}
-              >
-                <span className="font-mono text-[11px] opacity-80">{s.step}</span>
-                {s.shortLabel}
-              </button>
-            );
-          })}
+        <div className="mx-auto mt-10 flex max-w-2xl justify-center">
+          <ToggleButtonGroup
+            label="Tahapan kerja"
+            type="single"
+            value={String(activeIdx)}
+            onChange={(v) => {
+              if (typeof v === "string") setActiveIdx(Number(v));
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {WORKFLOW_STEPS.map((s, idx) => (
+                <ToggleButton key={s.step} value={String(idx)} label={`${s.step} ${s.shortLabel}`} />
+              ))}
+            </div>
+          </ToggleButtonGroup>
         </div>
 
         {/* Interactive Split Stage Card (matching bilcode.id Cara Kerja) */}
-        <div className="surface-card mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl p-6 sm:p-10">
+        <div className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.step}
@@ -198,10 +195,13 @@ export function WorkflowSection() {
                 </code>
               </span>
             </div>
-            <Link href="/track?code=KL-2026-001" className="btn-blue shrink-0 px-4 py-2 text-xs">
-              Buka Lacak Project
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <Button
+              href="/track?code=KL-2026-001"
+              label="Buka Lacak Project"
+              variant="brand-blue"
+              size="sm"
+              endContent={<ArrowRight className="h-3.5 w-3.5" />}
+            />
           </div>
         </div>
       </div>

@@ -14,10 +14,12 @@ import {
   HardHat,
   ExternalLink,
   LogOut,
-  Menu,
-  X,
-  Loader2,
 } from "lucide-react";
+import { AppShell } from "@astryxdesign/core/AppShell";
+import { TopNav } from "@astryxdesign/core/TopNav";
+import { SideNav, SideNavSection, SideNavItem } from "@astryxdesign/core/SideNav";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
 import type { SafeUser } from "@/lib/auth";
 import { ROLE_META, hasPermission } from "@/lib/rbac";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -44,7 +46,6 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [loggingOut, setLoggingOut] = React.useState(false);
 
   const isWorkerOnly = user.role === "WORKER";
@@ -133,76 +134,17 @@ export function AdminShell({
 
   const roleMeta = ROLE_META[user.role];
 
-  const SidebarContent = (
-    <div className="flex h-full flex-col bg-surface">
-      <div className="flex h-16 items-center justify-between border-b border-line px-5">
-        <Link href="/admin" className="flex items-center gap-2">
+  const isActive = (href: string) =>
+    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+
+  const sideNav = (
+    <SideNav
+      header={
+        <Link href="/admin" className="flex items-center gap-2 px-2 py-1" aria-label="KodeLokal Admin">
           <BrandLogo className="h-8 w-auto" />
         </Link>
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(false)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle lg:hidden"
-          aria-label="Tutup menu"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        {navGroups.map((group) => (
-          <div key={group.title}>
-            <p className="px-3 text-[11px] font-bold tracking-wider text-ink-muted uppercase">
-              {group.title}
-            </p>
-            <div className="mt-2 space-y-1">
-              {group.items
-                .filter((i) => i.show !== false)
-                .map((item) => {
-                  const Icon = item.icon;
-                  const active =
-                    item.href === "/admin"
-                      ? pathname === "/admin"
-                      : pathname.startsWith(item.href);
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                        active
-                          ? "bg-brand-blue text-white shadow-xs"
-                          : "text-ink-secondary hover:bg-subtle hover:text-ink"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4" />
-                        {item.label}
-                      </span>
-                      {item.badge && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
-                            active
-                              ? "bg-white/20 text-white"
-                              : item.badge === "Soon"
-                                ? "bg-orange-100 text-brand-orange dark:bg-orange-500/20"
-                                : "bg-brand-orange text-white"
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      {/* Bottom User Card */}
-      <div className="border-t border-line p-4">
+      }
+      footer={
         <div className="rounded-2xl bg-elevated p-3.5">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-sm font-bold text-ink">{user.name}</p>
@@ -211,87 +153,76 @@ export function AdminShell({
             </span>
           </div>
           <p className="mt-0.5 truncate text-xs text-ink-muted">{user.email}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <Link
+          <div className="mt-3 flex flex-col gap-2">
+            <Button
               href="/"
+              as="a"
               target="_blank"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brand-blue"
-            >
-              <ExternalLink className="h-3.5 w-3.5 text-brand-blue" />
-              Website
-            </Link>
-            <button
+              label="Website"
+              size="sm"
+              variant="secondary"
+              width="100%"
+              icon={<ExternalLink className="h-3.5 w-3.5 text-brand-blue" />}
+            />
+            <Button
               id="admin-logout-btn"
-              type="button"
-              disabled={loggingOut}
+              label={loggingOut ? "Keluar..." : "Keluar"}
+              size="sm"
+              variant="destructive"
+              width="100%"
+              isLoading={loggingOut}
+              icon={<LogOut className="h-3.5 w-3.5" />}
               onClick={handleLogout}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 dark:text-rose-400 dark:hover:bg-rose-500/10"
-            >
-              {loggingOut ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <LogOut className="h-3.5 w-3.5" />
-              )}
-              {loggingOut ? "Keluar..." : "Keluar"}
-            </button>
+            />
           </div>
         </div>
-      </div>
-    </div>
+      }
+    >
+      {navGroups.map((group) => (
+        <SideNavSection key={group.title} title={group.title}>
+          {group.items
+            .filter((i) => i.show !== false)
+            .map((item) => {
+              const Icon = item.icon;
+              return (
+                <SideNavItem
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  isSelected={isActive(item.href)}
+                  icon={<Icon className="h-4 w-4" />}
+                  endContent={item.badge ? <Badge variant="orange" label={item.badge} /> : undefined}
+                />
+              );
+            })}
+        </SideNavSection>
+      ))}
+    </SideNav>
+  );
+
+  const topNav = (
+    <TopNav
+      label="Navigasi atas admin"
+      heading={
+        <div>
+          <p className="text-xs font-semibold text-ink-muted">KodeLokal Control Center</p>
+          <p className="text-sm font-bold text-ink">Portal CMS & Project Client</p>
+        </div>
+      }
+      endContent={
+        <div className="flex items-center gap-2.5">
+          <span className="hidden sm:inline-flex">
+            <Button href="/track" label="Halaman Tracking Publik" size="sm" variant="secondary" />
+          </span>
+          <ThemeToggle />
+        </div>
+      }
+    />
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-68 shrink-0 border-r border-line lg:block">
-        <div className="sticky top-0 h-screen">{SidebarContent}</div>
-      </aside>
-
-      {/* Mobile Drawer */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-50 flex bg-slate-950/50 backdrop-blur-xs lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        >
-          <div className="w-72 max-w-[85vw]" onClick={(e) => e.stopPropagation()}>
-            {SidebarContent}
-          </div>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass-nav sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Buka navigasi admin"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink lg:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div>
-              <p className="text-xs font-semibold text-ink-muted">KodeLokal Control Center</p>
-              <p className="text-sm font-bold text-ink">Portal CMS & Project Client</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/track"
-              className="hidden rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-secondary hover:border-brand-blue hover:text-ink sm:inline-flex"
-            >
-              Halaman Tracking Publik
-            </Link>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          {children}
-        </main>
-      </div>
-    </div>
+    <AppShell topNav={topNav} sideNav={sideNav} height="auto" variant="surface">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
+    </AppShell>
   );
 }

@@ -5,6 +5,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { sanitizeNextPath } from "@/lib/sso";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +81,8 @@ export default async function LoginPage({
       </div>
 
       <main className="flex flex-1 items-center justify-center px-4 py-8">
-        <div className="surface-card w-full max-w-lg rounded-3xl p-8 text-center sm:p-10">
+        <Card padding={8} width="100%" maxWidth={512}>
+        <div className="text-center">
           <div className="flex justify-center">
             <BrandLogo className="h-10 w-auto" priority />
           </div>
@@ -111,27 +114,14 @@ export default async function LoginPage({
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             {currentUser ? (
-              <a
-                href="/api/auth/logout"
-                className="btn-secondary inline-flex items-center justify-center gap-2 text-sm"
-              >
-                <LogOut className="h-4 w-4" />
-                Keluar Akun
-              </a>
+              <Button href="/api/auth/logout" as="a" label="Keluar Akun" variant="secondary" icon={<LogOut className="h-4 w-4" />} />
             ) : (
-              <a
-                href={retryHref}
-                className="btn-primary inline-flex items-center justify-center gap-2 text-sm"
-              >
-                <LogIn className="h-4 w-4" />
-                Masuk dengan KodeLokal SSO
-              </a>
+              <Button href={retryHref} as="a" label="Masuk dengan KodeLokal SSO" variant="primary" icon={<LogIn className="h-4 w-4" />} />
             )}
-            <Link href="/" className="btn-secondary inline-flex items-center justify-center text-sm">
-              Ke Beranda
-            </Link>
+            <Button href="/" label="Ke Beranda" variant="secondary" />
           </div>
         </div>
+        </Card>
       </main>
     </div>
   );

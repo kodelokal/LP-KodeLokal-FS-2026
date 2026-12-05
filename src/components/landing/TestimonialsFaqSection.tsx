@@ -1,8 +1,9 @@
 "use client";
 
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Star } from "lucide-react";
+import { Star } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import type { Testimonial, Faq } from "@/db/schema";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StaggerGrid, StaggerCard } from "@/components/ui/MotionPrimitives";
@@ -14,8 +15,6 @@ export function TestimonialsFaqSection({
   testimonials: Testimonial[];
   faqs: Faq[];
 }) {
-  const [openFaqId, setOpenFaqId] = React.useState<string | null>(faqs[0]?.id ?? null);
-
   return (
     <div className="border-t border-line">
       {/* TESTIMONI */}
@@ -33,7 +32,8 @@ export function TestimonialsFaqSection({
             <StaggerGrid className="mt-12 grid gap-6 md:grid-cols-3">
               {testimonials.map((t) => (
                 <StaggerCard key={t.id}>
-                  <blockquote className="surface-card flex h-full flex-col justify-between rounded-3xl p-6">
+                  <Card padding={6} height="100%">
+                  <blockquote className="flex h-full flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex gap-1">
@@ -44,9 +44,7 @@ export function TestimonialsFaqSection({
                             />
                           ))}
                         </div>
-                        <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-bold text-brand-blue dark:bg-sky-500/20">
-                          Verified Client
-                        </span>
+                        <Badge variant="blue" label="Verified Client" />
                       </div>
                       <p className="mt-4 text-sm leading-relaxed text-ink">“{t.quote}”</p>
                     </div>
@@ -62,6 +60,7 @@ export function TestimonialsFaqSection({
                       </div>
                     </footer>
                   </blockquote>
+                  </Card>
                 </StaggerCard>
               ))}
             </StaggerGrid>
@@ -81,57 +80,18 @@ export function TestimonialsFaqSection({
               subtitle="Masih bingung soal estimasi waktu, budget, atau cara pantau project? Cek jawaban cepatnya di bawah ya."
             />
 
-            <div className="mt-10 space-y-3">
-              {faqs.map((faq) => {
-                const isOpen = openFaqId === faq.id;
-                return (
-                  <div
+            <div className="mt-10">
+              <CollapsibleGroup type="single" defaultValue={faqs[0]?.id} hasDividers>
+                {faqs.map((faq) => (
+                  <Collapsible
                     key={faq.id}
-                    className={`surface-card overflow-hidden rounded-2xl transition-colors ${
-                      isOpen ? "border-brand-blue/40" : ""
-                    }`}
+                    value={faq.id}
+                    trigger={<span className="text-sm font-bold text-ink sm:text-base">{faq.question}</span>}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4.5 text-left"
-                    >
-                      <span className="text-sm font-bold text-ink sm:text-base">
-                        {faq.question}
-                      </span>
-                      <span
-                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          isOpen
-                            ? "bg-brand-blue text-white"
-                            : "bg-subtle text-ink-secondary"
-                        }`}
-                      >
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform duration-200 ${
-                            isOpen ? "rotate-180" : ""
-                          }`}
-                        />
-                      </span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-5 pt-0 pb-5 text-sm leading-relaxed text-ink-secondary">
-                            {faq.answer}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+                    <p className="text-sm leading-relaxed text-ink-secondary">{faq.answer}</p>
+                  </Collapsible>
+                ))}
+              </CollapsibleGroup>
             </div>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Compass, ShieldCheck, UserPlus } from "lucide-react";
+import { Compass, ShieldCheck, UserPlus, MessageCircle } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
 import type { SiteSettings } from "@/db/schema";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
@@ -153,19 +154,23 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </div>
       </div>
 
-      {/* Floating WhatsApp Chat Mimin Pill */}
-      <a
-        href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
-          "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat Mimin KodeLokal lewat WhatsApp"
-        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-emerald-600"
-      >
-        <span className="h-2 w-2 rounded-full bg-white" />
-        Chat Mimin
-      </a>
+      {/* Floating WhatsApp Chat Mimin Pill (same link and text as before) */}
+      <span className="fixed right-5 bottom-5 z-40">
+        <Button
+          href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
+            "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
+          )}`}
+          as="a"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat Mimin KodeLokal lewat WhatsApp"
+          label="Chat Mimin"
+          variant="primary"
+          elevation="high"
+          className="rounded-full"
+          icon={<MessageCircle className="h-4 w-4" />}
+        />
+      </span>
     </footer>
   );
 }

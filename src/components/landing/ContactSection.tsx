@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Send, Mail, MessageCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Send, Mail, MessageCircle, CheckCircle2 } from "lucide-react";
+import { Theme } from "@astryxdesign/core/theme";
+import { Button } from "@astryxdesign/core/Button";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Banner } from "@astryxdesign/core/Banner";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
+import { themes, defaultThemeSlug } from "@/astryx-themes";
 import type { SiteSettings, Service } from "@/db/schema";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import { MascotPose } from "@/components/ui/MascotPose";
@@ -36,6 +43,18 @@ export function ContactSection({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Astryx inputs set aria-required, not native `required`: block empty sends here.
+    const missing = !form.name.trim()
+      ? "Nama kamu wajib diisi ya."
+      : !form.email.trim()
+        ? "Email kamu wajib diisi ya."
+        : !form.message.trim()
+          ? "Ceritain dulu kebutuhan project kamu ya."
+          : null;
+    if (missing) {
+      setError(missing);
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -122,6 +141,7 @@ export function ContactSection({
 
           {/* Right Dark Form with Pill Service Selector */}
           <FadeIn delay={0.08} className="lg:col-span-7">
+            <Theme theme={themes[defaultThemeSlug]} mode="dark">
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
               {submitted ? (
                 <div className="flex flex-col items-center py-8 text-center">
@@ -137,159 +157,96 @@ export function ContactSection({
                     Detail projectmu udah tercatat di dashboard KodeLokal. Mimin bakal balas lewat
                     email atau WhatsApp maksimal 1×24 jam ya!
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="mt-6 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold text-white hover:bg-white/10"
-                  >
-                    Kirim Pesan Lainnya
-                  </button>
+                  <span className="mt-6">
+                    <Button label="Kirim Pesan Lainnya" variant="secondary" onClick={() => setSubmitted(false)} />
+                  </span>
                 </div>
               ) : (
                 <form id="contact-inquiry-form" onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="inq-name"
-                        className="mb-1.5 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
-                      >
-                        Nama Kamu *
-                      </label>
-                      <input
-                        id="inq-name"
-                        required
-                        type="text"
-                        placeholder="Masukkan nama kamu"
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="inq-email"
-                        className="mb-1.5 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
-                      >
-                        Email Kamu *
-                      </label>
-                      <input
-                        id="inq-email"
-                        required
-                        type="email"
-                        placeholder="nama@email.com"
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="inq-phone"
-                        className="mb-1.5 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
-                      >
-                        No. WhatsApp
-                      </label>
-                      <input
-                        id="inq-phone"
-                        type="tel"
-                        placeholder="0812xxxxxxxx"
-                        value={form.phone}
-                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="inq-company"
-                        className="mb-1.5 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
-                      >
-                        Brand / Usaha (opsional)
-                      </label>
-                      <input
-                        id="inq-company"
-                        type="text"
-                        placeholder="Nama brand / bisnis"
-                        value={form.company}
-                        onChange={(e) => setForm({ ...form, company: e.target.value })}
-                        className="w-full rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Interactive Service Pill Selector (like bilcode.id) */}
-                  <div>
-                    <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-300 uppercase">
-                      Layanan yang Lagi Dicari
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {serviceChoices.map((choice) => {
-                        const selected = form.serviceInterest === choice;
-                        return (
-                          <button
-                            key={choice}
-                            type="button"
-                            onClick={() => setForm({ ...form, serviceInterest: choice })}
-                            className={`rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
-                              selected
-                                ? "bg-brand-blue text-white"
-                                : "border border-white/15 bg-white/[0.05] text-slate-200 hover:border-brand-orange hover:text-white"
-                            }`}
-                          >
-                            {choice}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="inq-message"
-                      className="mb-1.5 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
-                    >
-                      Spill Kebutuhan Project Kamu *
-                    </label>
-                    <textarea
-                      id="inq-message"
-                      required
-                      rows={4}
-                      placeholder="Ceritain santai aja — mau bikin website atau aplikasi apa, fitur utama yang diinginkan, dan target waktu..."
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="w-full resize-y rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none"
+                    <TextInput
+                      id="inq-name"
+                      label="Nama Kamu"
+                      isRequired
+                      placeholder="Masukkan nama kamu"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={(v) => setForm({ ...form, name: v })}
+                    />
+                    <TextInput
+                      id="inq-email"
+                      label="Email Kamu"
+                      type="email"
+                      isRequired
+                      placeholder="nama@email.com"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={(v) => setForm({ ...form, email: v })}
                     />
                   </div>
 
-                  {error && (
-                    <div className="rounded-xl bg-rose-500/20 px-4 py-3 text-xs font-semibold text-rose-200">
-                      {error}
-                    </div>
-                  )}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <TextInput
+                      id="inq-phone"
+                      label="No. WhatsApp"
+                      type="tel"
+                      inputMode="tel"
+                      placeholder="0812xxxxxxxx"
+                      autoComplete="tel"
+                      value={form.phone}
+                      onChange={(v) => setForm({ ...form, phone: v })}
+                    />
+                    <TextInput
+                      id="inq-company"
+                      label="Brand / Usaha"
+                      isOptional
+                      placeholder="Nama brand / bisnis"
+                      value={form.company}
+                      onChange={(v) => setForm({ ...form, company: v })}
+                    />
+                  </div>
 
-                  <button
+                  <ToggleButtonGroup
+                    label="Layanan yang Lagi Dicari"
+                    type="single"
+                    value={form.serviceInterest}
+                    onChange={(v) => {
+                      if (typeof v === "string") setForm({ ...form, serviceInterest: v });
+                    }}
+                  >
+                    <div className="flex flex-wrap gap-2">
+                      {serviceChoices.map((choice) => (
+                        <ToggleButton key={choice} value={choice} label={choice} size="sm" />
+                      ))}
+                    </div>
+                  </ToggleButtonGroup>
+
+                  <TextArea
+                    id="inq-message"
+                    label="Spill Kebutuhan Project Kamu"
+                    isRequired
+                    rows={4}
+                    placeholder="Ceritain santai aja — mau bikin website atau aplikasi apa, fitur utama yang diinginkan, dan target waktu..."
+                    value={form.message}
+                    onChange={(v) => setForm({ ...form, message: v })}
+                  />
+
+                  {error && <Banner status="error" title={error} collapsible={false} />}
+
+                  <Button
                     id="inq-submit-btn"
                     type="submit"
-                    disabled={submitting}
-                    className="btn-primary w-full rounded-full py-3.5 text-sm disabled:opacity-60"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Lagi Dikirim ke Mimin...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4" />
-                        Kirim ke Mimin
-                      </>
-                    )}
-                  </button>
+                    label={submitting ? "Lagi Dikirim ke Mimin..." : "Kirim ke Mimin"}
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    icon={<Send className="h-4 w-4" />}
+                  />
                 </form>
               )}
             </div>
+            </Theme>
           </FadeIn>
         </div>
       </div>
