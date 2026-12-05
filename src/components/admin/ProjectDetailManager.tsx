@@ -12,10 +12,19 @@ import {
   CheckCircle2,
   Clock,
   CircleDashed,
-  Loader2,
 } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import type { ClientProject, ProjectMilestone, TaskStatus, UserRole } from "@/db/schema";
-import { PROJECT_STATUS_META, PRIORITY_META, TASK_STATUS_META, formatRupiah } from "@/lib/rbac";
+import { formatRupiah } from "@/lib/rbac";
 import {
   updateClientProjectAction,
   createMilestoneAction,
@@ -29,6 +38,38 @@ import {
   AdminToast,
   useAdminToast,
 } from "@/components/admin/AdminModal";
+import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  NumberField,
+  DateField,
+  CheckboxField,
+} from "@/components/admin/AdminFields";
+import { PriorityBadge, ProjectStatusBadge, TaskStatusBadge } from "@/components/admin/AdminBadges";
+
+const EDIT_STATUS_OPTIONS = [
+  { value: "INQUIRY", label: "Diskusi Awal" },
+  { value: "PLANNING", label: "Perencanaan" },
+  { value: "IN_PROGRESS", label: "Sedang Dikerjakan" },
+  { value: "REVIEW", label: "Review & UAT" },
+  { value: "COMPLETED", label: "Selesai" },
+  { value: "ON_HOLD", label: "Ditunda" },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: "LOW", label: "Rendah" },
+  { value: "MEDIUM", label: "Normal" },
+  { value: "HIGH", label: "Tinggi" },
+  { value: "URGENT", label: "Mendesak" },
+];
+
+const TASK_STATUS_OPTIONS = [
+  { value: "TODO", label: "Menunggu" },
+  { value: "IN_PROGRESS", label: "Dikerjakan" },
+  { value: "REVIEW", label: "Review" },
+  { value: "DONE", label: "Selesai" },
+];
 
 export function ProjectDetailManager({
   project,
@@ -45,6 +86,14 @@ export function ProjectDetailManager({
   const { toast, showToast, clearToast } = useAdminToast();
   const workerNameById = React.useMemo(
     () => new Map(workers.map((w) => [w.id, w.name])),
+    [workers]
+  );
+
+  const assigneeOptions = React.useMemo(
+    () => [
+      { value: "", label: "— Belum Ditugaskan —" },
+      ...workers.map((w) => ({ value: w.id, label: `${w.name} (${w.role})` })),
+    ],
     [workers]
   );
 
@@ -138,9 +187,9 @@ export function ProjectDetailManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <VStack gap={8}>
+      <HStack gap={4} hAlign="between" vAlign="start" wrap="wrap">
+        <VStack gap={2}>
           <Link
             href="/admin/projects"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
@@ -148,204 +197,186 @@ export function ProjectDetailManager({
             <ArrowLeft className="h-3.5 w-3.5" />
             Kembali ke Daftar Project
           </Link>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink">{project.title}</h1>
-          <p className="mt-1 text-xs text-ink-secondary">
+          <Heading level={1}>{project.title}</Heading>
+          <Text type="supporting" color="secondary">
             Kode Tracking:{" "}
             <span className="font-mono font-bold text-brand-orange">{project.trackingCode}</span> ·
             Klien: {project.clientName} ({project.clientEmail})
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
+        <HStack gap={2} wrap="wrap">
+          <Button
             href={`/track?code=${encodeURIComponent(project.trackingCode)}`}
             target="_blank"
-            className="btn-secondary text-xs"
-          >
-            <ExternalLink className="h-4 w-4 text-brand-blue" />
-            Halaman Tracking Klien
-          </Link>
+            rel="noopener noreferrer"
+            label="Halaman Tracking Klien"
+            variant="secondary"
+            size="sm"
+            icon={<ExternalLink className="h-4 w-4" />}
+          />
           {canWrite && (
-            <button
-              type="button"
+            <Button
+              label="Edit Info Project"
+              variant="brand-blue"
+              size="sm"
+              icon={<Pencil className="h-3.5 w-3.5" />}
               onClick={() => setEditProjectOpen(true)}
-              className="btn-blue text-xs"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Edit Info Project
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Project Overview Summary Card */}
-      <div className="surface-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${
-              PROJECT_STATUS_META[project.status].badgeClass
-            }`}
-          >
-            {PROJECT_STATUS_META[project.status].label}
-          </span>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${
-              PRIORITY_META[project.priority].badgeClass
-            }`}
-          >
-            Prioritas: {PRIORITY_META[project.priority].label}
-          </span>
-          {project.dueDate && (
-            <span className="rounded-full bg-subtle px-3 py-1 font-mono text-xs text-ink-secondary">
-              Target: {project.dueDate}
-            </span>
-          )}
-          {project.budget && (
-            <span className="rounded-full bg-subtle px-3 py-1 font-mono text-xs font-bold text-ink">
-              {project.budget}
-            </span>
-          )}
-        </div>
-
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-ink-secondary">Progress Keseluruhan</span>
-            <span className="font-mono text-sm font-extrabold text-brand-orange">
-              {project.progress}%
-            </span>
-          </div>
-          <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-line">
-            <div
-              className="h-full rounded-full bg-brand-orange transition-all duration-300"
-              style={{ width: `${project.progress}%` }}
             />
-          </div>
-        </div>
-
-        {project.notes && (
-          <p className="mt-4 rounded-2xl bg-elevated p-3.5 text-xs leading-relaxed text-ink-secondary">
-            {project.notes}
-          </p>
-        )}
-      </div>
-
-      {/* Milestones Card */}
-      <div className="surface-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-base font-bold text-ink">
-              Milestone &amp; Deliverable ({milestones.length})
-            </h2>
-            <p className="text-xs text-ink-secondary">
-              Mengubah status milestone otomatis menghitung ulang persentase progress project.
-            </p>
-          </div>
-          {canWrite && (
-            <button
-              type="button"
-              onClick={() => setAddMilestoneOpen(true)}
-              className="btn-primary px-4 py-2 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Tambah Milestone
-            </button>
           )}
-        </div>
+        </HStack>
+      </HStack>
 
-        <div className="mt-5 space-y-3">
-          {milestones.map((m) => {
-            const isBusy = busyMilestoneId === m.id;
-            return (
-              <div
-                key={m.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/50 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 shrink-0">
-                    {isBusy ? (
-                      <Loader2 className="h-5 w-5 animate-spin text-brand-blue" />
-                    ) : m.status === "DONE" ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                    ) : m.status === "IN_PROGRESS" || m.status === "REVIEW" ? (
-                      <Clock className="h-5 w-5 text-brand-orange" />
-                    ) : (
-                      <CircleDashed className="h-5 w-5 text-ink-muted" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{m.title}</p>
-                    {m.description && <p className="text-xs text-ink-secondary">{m.description}</p>}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          TASK_STATUS_META[m.status].badgeClass
-                        }`}
-                      >
-                        {TASK_STATUS_META[m.status].label}
-                      </span>
-                      {m.assigneeId && workerNameById.has(m.assigneeId) && (
-                        <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-brand-blue dark:bg-sky-500/20">
-                          Worker: {workerNameById.get(m.assigneeId)}
-                        </span>
-                      )}
-                      {m.feeAmount > 0 && (
-                        <span className="font-mono text-[11px] font-bold text-brand-orange">
-                          {formatRupiah(m.feeAmount)}
-                        </span>
-                      )}
-                      {m.dueDate && (
-                        <span className="font-mono text-[11px] text-ink-muted">
-                          Target: {m.dueDate}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+      <Card>
+        <VStack gap={4}>
+          <HStack gap={2} wrap="wrap">
+            <ProjectStatusBadge status={project.status} />
+            <PriorityBadge priority={project.priority} />
+            {project.dueDate && (
+              <span className="rounded-full bg-subtle px-3 py-1 font-mono text-xs text-ink-secondary">
+                Target: {project.dueDate}
+              </span>
+            )}
+            {project.budget && (
+              <span className="rounded-full bg-subtle px-3 py-1 font-mono text-xs font-bold text-ink">
+                {project.budget}
+              </span>
+            )}
+          </HStack>
 
-                {canWrite && (
-                  <div className="flex items-center gap-2">
-                    <select
-                      aria-label={`Ubah status ${m.title}`}
-                      disabled={isBusy}
-                      value={m.status}
-                      onChange={(e) => handleQuickStatus(m, e.target.value as TaskStatus)}
-                      className="input-field py-1.5 text-xs disabled:opacity-60"
-                    >
-                      <option value="TODO">Menunggu</option>
-                      <option value="IN_PROGRESS">Dikerjakan</option>
-                      <option value="REVIEW">Review</option>
-                      <option value="DONE">Selesai</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => setEditingMilestone(m)}
-                      aria-label={`Edit milestone ${m.title}`}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-brand-blue hover:border-brand-blue"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingMilestone(m)}
-                      aria-label={`Hapus milestone ${m.title}`}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          {milestones.length === 0 && (
-            <p className="py-6 text-center text-sm text-ink-muted">
-              Belum ada milestone. Klik &ldquo;Tambah Milestone&rdquo; untuk memulai.
-            </p>
+          <ProgressBar
+            label="Progress Keseluruhan"
+            value={project.progress}
+            hasValueLabel
+            variant="accent"
+          />
+
+          {project.notes && (
+            <Card variant="muted" padding={3}>
+              <Text type="supporting" color="secondary">
+                {project.notes}
+              </Text>
+            </Card>
           )}
-        </div>
-      </div>
+        </VStack>
+      </Card>
 
-      {/* EDIT PROJECT MODAL */}
+      <Card>
+        <VStack gap={5}>
+          <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
+            <VStack gap={0.5}>
+              <Heading level={2}>Milestone &amp; Deliverable ({milestones.length})</Heading>
+              <Text type="supporting" color="secondary">
+                Mengubah status milestone otomatis menghitung ulang persentase progress project.
+              </Text>
+            </VStack>
+            {canWrite && (
+              <Button
+                label="Tambah Milestone"
+                variant="primary"
+                size="sm"
+                icon={<Plus className="h-3.5 w-3.5" />}
+                onClick={() => setAddMilestoneOpen(true)}
+              />
+            )}
+          </HStack>
+
+          {milestones.length === 0 ? (
+            <EmptyState
+              title="Belum ada milestone"
+              description="Klik Tambah Milestone untuk memulai pembagian deliverable."
+              headingLevel={3}
+              isCompact
+            />
+          ) : (
+            <VStack gap={3}>
+              {milestones.map((m) => {
+                const isBusy = busyMilestoneId === m.id;
+                return (
+                  <Card key={m.id} variant="muted" padding={4}>
+                    <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
+                      <HStack gap={3} vAlign="start">
+                        <div className="mt-0.5 shrink-0">
+                          {isBusy ? (
+                            <Spinner size="sm" />
+                          ) : m.status === "DONE" ? (
+                            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                          ) : m.status === "IN_PROGRESS" || m.status === "REVIEW" ? (
+                            <Clock className="h-5 w-5 text-brand-orange" />
+                          ) : (
+                            <CircleDashed className="h-5 w-5 text-ink-muted" />
+                          )}
+                        </div>
+                        <VStack gap={1}>
+                          <Text type="body" weight="bold">
+                            {m.title}
+                          </Text>
+                          {m.description && (
+                            <Text type="supporting" color="secondary">
+                              {m.description}
+                            </Text>
+                          )}
+                          <HStack gap={2} wrap="wrap">
+                            <TaskStatusBadge status={m.status} />
+                            {m.assigneeId && workerNameById.has(m.assigneeId) && (
+                              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-brand-blue dark:bg-sky-500/20">
+                                Worker: {workerNameById.get(m.assigneeId)}
+                              </span>
+                            )}
+                            {m.feeAmount > 0 && (
+                              <Text type="code" color="accent">
+                                {formatRupiah(m.feeAmount)}
+                              </Text>
+                            )}
+                            {m.dueDate && (
+                              <Text type="code" color="secondary">
+                                Target: {m.dueDate}
+                              </Text>
+                            )}
+                          </HStack>
+                        </VStack>
+                      </HStack>
+
+                      {canWrite && (
+                        <HStack gap={2} vAlign="center">
+                          <div className="min-w-[150px]">
+                            <Selector
+                              label={`Ubah status ${m.title}`}
+                              isLabelHidden
+                              size="sm"
+                              options={TASK_STATUS_OPTIONS}
+                              value={m.status}
+                              isDisabled={isBusy}
+                              onChange={(next) =>
+                                handleQuickStatus(m, (next ?? "TODO") as TaskStatus)
+                              }
+                            />
+                          </div>
+                          <IconButton
+                            label={`Edit milestone ${m.title}`}
+                            icon={<Pencil className="h-3.5 w-3.5" />}
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setEditingMilestone(m)}
+                          />
+                          <IconButton
+                            label={`Hapus milestone ${m.title}`}
+                            icon={<Trash2 className="h-3.5 w-3.5" />}
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setDeletingMilestone(m)}
+                          />
+                        </HStack>
+                      )}
+                    </HStack>
+                  </Card>
+                );
+              })}
+            </VStack>
+          )}
+        </VStack>
+      </Card>
+
       <AdminModal
         open={editProjectOpen}
         onClose={() => !submitting && setEditProjectOpen(false)}
@@ -356,95 +387,74 @@ export function ProjectDetailManager({
         <form onSubmit={handleUpdateProject} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="id" value={project.id} />
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Project *</label>
-            <input name="title" required defaultValue={project.title} className="input-field" />
+            <TextField label="Nama Project" name="title" required defaultValue={project.title} />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Status</label>
-            <select name="status" defaultValue={project.status} className="input-field">
-              <option value="INQUIRY">Diskusi Awal</option>
-              <option value="PLANNING">Perencanaan</option>
-              <option value="IN_PROGRESS">Sedang Dikerjakan</option>
-              <option value="REVIEW">Review &amp; UAT</option>
-              <option value="COMPLETED">Selesai</option>
-              <option value="ON_HOLD">Ditunda</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Prioritas</label>
-            <select name="priority" defaultValue={project.priority} className="input-field">
-              <option value="LOW">Rendah</option>
-              <option value="MEDIUM">Normal</option>
-              <option value="HIGH">Tinggi</option>
-              <option value="URGENT">Mendesak</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Progress (%)</label>
-            <input
-              name="progress"
-              type="number"
-              min={0}
-              max={100}
-              defaultValue={project.progress}
-              className="input-field font-mono"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Target Selesai</label>
-            <input name="dueDate" type="date" defaultValue={project.dueDate ?? ""} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">URL Staging</label>
-            <input name="stagingUrl" type="url" defaultValue={project.stagingUrl ?? ""} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">URL Repository GitHub</label>
-            <input name="repositoryUrl" type="url" defaultValue={project.repositoryUrl ?? ""} className="input-field" />
-          </div>
+          <SelectField
+            label="Status"
+            name="status"
+            options={EDIT_STATUS_OPTIONS}
+            defaultValue={project.status}
+          />
+          <SelectField
+            label="Prioritas"
+            name="priority"
+            options={PRIORITY_OPTIONS}
+            defaultValue={project.priority}
+          />
+          <NumberField
+            label="Progress (%)"
+            name="progress"
+            min={0}
+            max={100}
+            defaultValue={project.progress}
+          />
+          <DateField label="Target Selesai" name="dueDate" defaultValue={project.dueDate ?? ""} />
+          <TextField
+            label="URL Staging"
+            name="stagingUrl"
+            type="url"
+            defaultValue={project.stagingUrl ?? ""}
+          />
+          <TextField
+            label="URL Repository GitHub"
+            name="repositoryUrl"
+            type="url"
+            defaultValue={project.repositoryUrl ?? ""}
+          />
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Catatan</label>
-            <textarea name="notes" rows={3} defaultValue={project.notes ?? ""} className="input-field" />
+            <TextAreaField label="Catatan" name="notes" rows={3} defaultValue={project.notes ?? ""} />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:col-span-2">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-              <input
-                type="checkbox"
-                name="isPublicTracking"
-                defaultChecked={project.isPublicTracking}
-                className="h-4 w-4 accent-brand-blue"
-              />
-              Pelacakan Publik Aktif
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={submitting}
+          <HStack
+            gap={3}
+            hAlign="between"
+            wrap="wrap"
+            className="border-t border-line pt-4 sm:col-span-2"
+          >
+            <CheckboxField
+              label="Pelacakan Publik Aktif"
+              name="isPublicTracking"
+              defaultChecked={project.isPublicTracking}
+            />
+            <HStack gap={2}>
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setEditProjectOpen(false)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button
+              />
+              <Button
+                label="Simpan Perubahan"
                 type="submit"
-                disabled={submitting}
-                className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Perubahan"
-                )}
-              </button>
-            </div>
-          </div>
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* ADD MILESTONE MODAL */}
       <AdminModal
         open={addMilestoneOpen}
         onClose={() => !submitting && setAddMilestoneOpen(false)}
@@ -453,78 +463,51 @@ export function ProjectDetailManager({
       >
         <form onSubmit={handleAddMilestone} className="space-y-4">
           <input type="hidden" name="projectId" value={project.id} />
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Judul Milestone *</label>
-            <input name="title" required placeholder="Contoh: Integrasi Payment Gateway" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Deskripsi (opsional)</label>
-            <textarea name="description" rows={2} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Tugaskan ke Worker (opsional)</label>
-            <select name="assigneeId" defaultValue="" className="input-field">
-              <option value="">— Belum Ditugaskan —</option>
-              {workers.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name} ({w.role})
-                </option>
-              ))}
-            </select>
+          <TextField
+            label="Judul Milestone"
+            name="title"
+            required
+            placeholder="Contoh: Integrasi Payment Gateway"
+          />
+          <TextAreaField label="Deskripsi (opsional)" name="description" rows={2} />
+          <SelectField
+            label="Tugaskan ke Worker (opsional)"
+            name="assigneeId"
+            options={assigneeOptions}
+            defaultValue=""
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <SelectField
+              label="Status"
+              name="status"
+              options={TASK_STATUS_OPTIONS}
+              defaultValue="TODO"
+            />
+            <DateField label="Target Tanggal" name="dueDate" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Status</label>
-              <select name="status" defaultValue="TODO" className="input-field">
-                <option value="TODO">Menunggu</option>
-                <option value="IN_PROGRESS">Dikerjakan</option>
-                <option value="REVIEW">Review</option>
-                <option value="DONE">Selesai</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Target Tanggal</label>
-              <input name="dueDate" type="date" className="input-field" />
-            </div>
+            <NumberField label="Fee Worker (Rp)" name="feeAmount" min={0} defaultValue={0} />
+            <NumberField label="Estimasi Jam" name="estimatedHours" min={0} defaultValue={0} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Fee Worker (Rp)</label>
-              <input name="feeAmount" type="number" min={0} defaultValue={0} className="input-field font-mono" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Estimasi Jam</label>
-              <input name="estimatedHours" type="number" min={0} defaultValue={0} className="input-field font-mono" />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
-            <button
-              type="button"
-              disabled={submitting}
+          <HStack gap={2} justify="end" className="border-t border-line pt-4">
+            <Button
+              label="Batal"
+              variant="secondary"
+              size="sm"
+              isDisabled={submitting}
               onClick={() => setAddMilestoneOpen(false)}
-              className="btn-secondary px-4 py-2 text-xs"
-            >
-              Batal
-            </button>
-            <button
+            />
+            <Button
+              label="Simpan Milestone"
               type="submit"
-              disabled={submitting}
-              className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Menambahkan...
-                </>
-              ) : (
-                "Simpan Milestone"
-              )}
-            </button>
-          </div>
+              variant="primary"
+              size="sm"
+              isLoading={submitting}
+            />
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* EDIT MILESTONE MODAL */}
       <AdminModal
         open={Boolean(editingMilestone)}
         onClose={() => !submitting && setEditingMilestone(null)}
@@ -535,110 +518,71 @@ export function ProjectDetailManager({
           <form key={editingMilestone.id} onSubmit={handleEditMilestone} className="space-y-4">
             <input type="hidden" name="id" value={editingMilestone.id} />
             <input type="hidden" name="projectId" value={project.id} />
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Judul Milestone *</label>
-              <input
-                name="title"
-                required
-                defaultValue={editingMilestone.title}
-                className="input-field"
+            <TextField
+              label="Judul Milestone"
+              name="title"
+              required
+              defaultValue={editingMilestone.title}
+            />
+            <TextAreaField
+              label="Deskripsi"
+              name="description"
+              rows={2}
+              defaultValue={editingMilestone.description ?? ""}
+            />
+            <SelectField
+              label="Tugaskan ke Worker"
+              name="assigneeId"
+              options={assigneeOptions}
+              defaultValue={editingMilestone.assigneeId ?? ""}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <SelectField
+                label="Status"
+                name="status"
+                options={TASK_STATUS_OPTIONS}
+                defaultValue={editingMilestone.status}
+              />
+              <DateField
+                label="Target Tanggal"
+                name="dueDate"
+                defaultValue={editingMilestone.dueDate ?? ""}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Deskripsi</label>
-              <textarea
-                name="description"
-                rows={2}
-                defaultValue={editingMilestone.description ?? ""}
-                className="input-field"
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField
+                label="Fee Worker (Rp)"
+                name="feeAmount"
+                min={0}
+                defaultValue={editingMilestone.feeAmount}
+              />
+              <NumberField
+                label="Estimasi Jam"
+                name="estimatedHours"
+                min={0}
+                defaultValue={editingMilestone.estimatedHours}
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Tugaskan ke Worker</label>
-              <select
-                name="assigneeId"
-                defaultValue={editingMilestone.assigneeId ?? ""}
-                className="input-field"
-              >
-                <option value="">— Belum Ditugaskan —</option>
-                {workers.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({w.role})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Status</label>
-                <select name="status" defaultValue={editingMilestone.status} className="input-field">
-                  <option value="TODO">Menunggu</option>
-                  <option value="IN_PROGRESS">Dikerjakan</option>
-                  <option value="REVIEW">Review</option>
-                  <option value="DONE">Selesai</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Target Tanggal</label>
-                <input
-                  name="dueDate"
-                  type="date"
-                  defaultValue={editingMilestone.dueDate ?? ""}
-                  className="input-field"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Fee Worker (Rp)</label>
-                <input
-                  name="feeAmount"
-                  type="number"
-                  min={0}
-                  defaultValue={editingMilestone.feeAmount}
-                  className="input-field font-mono"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Estimasi Jam</label>
-                <input
-                  name="estimatedHours"
-                  type="number"
-                  min={0}
-                  defaultValue={editingMilestone.estimatedHours}
-                  className="input-field font-mono"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 border-t border-line pt-4">
-              <button
-                type="button"
-                disabled={submitting}
+            <HStack gap={2} justify="end" className="border-t border-line pt-4">
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setEditingMilestone(null)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button
+              />
+              <Button
+                label="Simpan Perubahan"
                 type="submit"
-                disabled={submitting}
-                className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  "Simpan Perubahan"
-                )}
-              </button>
-            </div>
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* DELETE MILESTONE MODAL */}
       <ConfirmDeleteModal
         open={Boolean(deletingMilestone)}
         onClose={() => setDeletingMilestone(null)}
@@ -649,6 +593,6 @@ export function ProjectDetailManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }

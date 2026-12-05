@@ -3,7 +3,16 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Eye, EyeOff, Trash2, Loader2, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Eye, EyeOff, Trash2, ExternalLink } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Badge } from "@astryxdesign/core/Badge";
 import type { Portfolio } from "@/db/schema";
 import {
   createPortfolioAction,
@@ -18,9 +27,24 @@ import {
   useAdminToast,
 } from "@/components/admin/AdminModal";
 import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  NumberField,
+  CheckboxField,
+} from "@/components/admin/AdminFields";
+import {
   CloudinarySingleUpload,
   CloudinaryMultiUpload,
 } from "@/components/admin/CloudinaryImageUpload";
+
+const CATEGORY_OPTIONS = [
+  { value: "Web App", label: "Web App" },
+  { value: "Landing Page", label: "Landing Page" },
+  { value: "E-Commerce", label: "E-Commerce" },
+  { value: "Sistem Informasi", label: "Sistem Informasi" },
+  { value: "Mobile App", label: "Mobile App" },
+];
 
 export function PortfolioManager({
   items,
@@ -103,155 +127,159 @@ export function PortfolioManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-brand-blue uppercase">
+    <VStack gap={8}>
+      <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
+        <VStack gap={1}>
+          <Text type="label" color="accent" weight="bold">
             CMS Portofolio · Cloudinary Storage
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Kelola Hasil Portofolio KodeLokal
-          </h1>
-          <p className="mt-1 text-sm text-ink-secondary">
+          </Text>
+          <Heading level={1}>Kelola Hasil Portofolio KodeLokal</Heading>
+          <Text type="body" color="secondary">
             Tambah, edit lengkap, dan unggah galeri studi kasus ke Cloudinary untuk halaman{" "}
             <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs">
               /portfolio/[slug]
             </code>
             .
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {canWrite && (
-          <button
-            type="button"
+          <Button
+            label="Tambah Portofolio"
+            variant="primary"
+            icon={<Plus className="h-4 w-4" />}
             onClick={() => setCreateOpen(true)}
-            className="btn-primary shrink-0 text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Portofolio
-          </button>
+          />
         )}
-      </div>
+      </HStack>
 
-      {/* Portfolio Cards Grid */}
-      <div className="grid gap-5 md:grid-cols-2">
-        {items.map((item) => {
-          const isBusy = busyId === item.id;
-          return (
-            <div key={item.id} className="surface-card flex flex-col overflow-hidden rounded-3xl">
-              <div className="relative aspect-[16/9] w-full bg-elevated">
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span
-                    className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                      item.isPublished
-                        ? "bg-emerald-600 text-white"
-                        : "bg-slate-800/85 text-slate-200"
-                    }`}
-                  >
-                    {item.isPublished ? "Terpublikasi" : "Draft"}
-                  </span>
-                  <span className="rounded-lg bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
-                    {(item.galleryImages ?? []).length + 1} foto
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-ink-secondary">
-                    <span className="font-semibold text-brand-orange">{item.clientName}</span>
-                    <span className="font-mono">
-                      {item.category} · {item.projectYear}
+      {items.length === 0 ? (
+        <EmptyState
+          title="Belum ada karya portofolio"
+          description="Tambahkan karya pertama untuk mulai menampilkannya di halaman publik."
+          headingLevel={3}
+          actions={
+            canWrite ? (
+              <Button
+                label="Tambah Portofolio"
+                variant="primary"
+                onClick={() => setCreateOpen(true)}
+              />
+            ) : undefined
+          }
+        />
+      ) : (
+        <Grid columns={{ minWidth: 380 }} gap={5}>
+          {items.map((item) => {
+            const isBusy = busyId === item.id;
+            return (
+              <Card key={item.id} padding={0}>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-elevated">
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <Badge
+                      variant={item.isPublished ? "success" : "neutral"}
+                      label={item.isPublished ? "Terpublikasi" : "Draft"}
+                    />
+                    <span className="rounded-lg bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                      {(item.galleryImages ?? []).length + 1} foto
                     </span>
                   </div>
-
-                  <a
-                    href={`/portfolio/${item.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1.5 text-lg font-bold text-ink hover:text-brand-blue"
-                  >
-                    {item.title}
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
-                  </a>
-
-                  <p className="mt-1.5 line-clamp-2 text-xs text-ink-secondary">{item.summary}</p>
-
-                  {(item.techStack ?? []).length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {item.techStack.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-md bg-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-ink-secondary"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
-                {canWrite && (
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        className="btn-blue px-3 py-1.5 text-xs"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Edit
-                      </button>
+                <VStack gap={5} justify="between" className="flex-1 p-5">
+                  <VStack gap={2}>
+                    <HStack gap={2} hAlign="between">
+                      <Text type="supporting" color="accent" weight="semibold">
+                        {item.clientName}
+                      </Text>
+                      <Text type="code" color="secondary">
+                        {item.category} · {item.projectYear}
+                      </Text>
+                    </HStack>
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleTogglePublish(item)}
-                        className="btn-secondary px-3 py-1.5 text-xs disabled:opacity-60"
-                      >
-                        {isBusy ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-blue" />
-                            Memproses...
-                          </>
-                        ) : item.isPublished ? (
-                          <>
-                            <EyeOff className="h-3.5 w-3.5" />
-                            Jadikan Draft
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="h-3.5 w-3.5 text-brand-blue" />
-                            Publikasikan
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(item)}
-                      aria-label={`Hapus portofolio ${item.title}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    <a
+                      href={`/portfolio/${item.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-lg font-bold text-ink hover:text-brand-blue"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                      {item.title}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                    </a>
 
-      {/* CREATE MODAL */}
+                    <Text type="supporting" color="secondary" maxLines={2}>
+                      {item.summary}
+                    </Text>
+
+                    {(item.techStack ?? []).length > 0 && (
+                      <HStack gap={1.5} wrap="wrap">
+                        {item.techStack.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-md bg-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-ink-secondary"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </HStack>
+                    )}
+                  </VStack>
+
+                  {canWrite && (
+                    <HStack
+                      gap={2}
+                      hAlign="between"
+                      vAlign="center"
+                      wrap="wrap"
+                      className="border-t border-line pt-4"
+                    >
+                      <HStack gap={2} wrap="wrap">
+                        <Button
+                          label="Edit"
+                          variant="brand-blue"
+                          size="sm"
+                          icon={<Pencil className="h-3.5 w-3.5" />}
+                          onClick={() => setEditing(item)}
+                        />
+                        <Button
+                          label={item.isPublished ? "Jadikan Draft" : "Publikasikan"}
+                          variant="secondary"
+                          size="sm"
+                          icon={
+                            item.isPublished ? (
+                              <EyeOff className="h-3.5 w-3.5" />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5" />
+                            )
+                          }
+                          isLoading={isBusy}
+                          onClick={() => handleTogglePublish(item)}
+                        />
+                      </HStack>
+
+                      <IconButton
+                        label={`Hapus portofolio ${item.title}`}
+                        icon={<Trash2 className="h-3.5 w-3.5" />}
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setDeleting(item)}
+                      />
+                    </HStack>
+                  )}
+                </VStack>
+              </Card>
+            );
+          })}
+        </Grid>
+      )}
+
       <AdminModal
         open={createOpen}
         onClose={() => !submitting && setCreateOpen(false)}
@@ -260,36 +288,18 @@ export function PortfolioManager({
         maxWidth="max-w-3xl"
       >
         <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Judul Karya *</label>
-            <input
-              name="title"
-              required
-              placeholder="Contoh: Sistem ERP & Gudang PT Nusantara"
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Klien *</label>
-            <input name="clientName" required placeholder="Nama klien / brand" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Kategori</label>
-            <select name="category" className="input-field">
-              <option value="Web App">Web App</option>
-              <option value="Landing Page">Landing Page</option>
-              <option value="E-Commerce">E-Commerce</option>
-              <option value="Sistem Informasi">Sistem Informasi</option>
-              <option value="Mobile App">Mobile App</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Tahun Project</label>
-            <input name="projectYear" type="number" defaultValue={2026} className="input-field font-mono" />
-          </div>
+          <TextField
+            label="Judul Karya"
+            name="title"
+            required
+            placeholder="Contoh: Sistem ERP & Gudang PT Nusantara"
+          />
+          <TextField label="Nama Klien" name="clientName" required placeholder="Nama klien / brand" />
+          <SelectField label="Kategori" name="category" options={CATEGORY_OPTIONS} />
+          <NumberField label="Tahun Project" name="projectYear" defaultValue={2026} min={2000} />
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-xs font-bold text-ink">
-              Gambar Cover Utama (Cloudinary) *
+              Gambar Cover Utama (Cloudinary)
             </label>
             <CloudinarySingleUpload
               name="imageUrl"
@@ -303,71 +313,55 @@ export function PortfolioManager({
             </label>
             <CloudinaryMultiUpload name="galleryImages" folder="portfolio" />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">URL Live / Demo</label>
-            <input name="liveUrl" type="url" placeholder="https://..." className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">
-              Tech Stack (pisahkan dengan koma)
-            </label>
-            <input
-              name="techStack"
-              placeholder="Next.js, TypeScript, Tailwind CSS, Neon DB"
-              className="input-field font-mono text-sm"
-            />
-          </div>
+          <TextField label="URL Live / Demo" name="liveUrl" type="url" placeholder="https://..." />
+          <TextField
+            label="Tech Stack (pisahkan dengan koma)"
+            name="techStack"
+            placeholder="Next.js, TypeScript, Tailwind CSS, Neon DB"
+          />
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Ringkasan Singkat *</label>
-            <input
+            <TextField
+              label="Ringkasan Singkat"
               name="summary"
               required
               placeholder="1-2 kalimat singkat untuk kartu portofolio"
-              className="input-field"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Deskripsi Studi Kasus</label>
-            <textarea
+            <TextAreaField
+              label="Deskripsi Studi Kasus"
               name="description"
               rows={3}
               placeholder="Ceritakan tantangan klien, solusi yang dibangun KodeLokal, dan dampaknya..."
-              className="input-field"
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:col-span-2">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-              <input type="checkbox" name="featured" defaultChecked className="h-4 w-4 accent-brand-orange" />
-              Portofolio Unggulan
-            </label>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={submitting}
+          <HStack
+            gap={3}
+            hAlign="between"
+            wrap="wrap"
+            className="border-t border-line pt-4 sm:col-span-2"
+          >
+            <CheckboxField label="Portofolio Unggulan" name="featured" defaultChecked />
+            <HStack gap={2}>
+              <Button
+                label="Batal"
+                variant="secondary"
+                size="sm"
+                isDisabled={submitting}
                 onClick={() => setCreateOpen(false)}
-                className="btn-secondary px-4 py-2 text-xs"
-              >
-                Batal
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs disabled:opacity-60">
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Menyimpan...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-3.5 w-3.5" />
-                    Simpan Portofolio
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+              />
+              <Button
+                label="Simpan Portofolio"
+                type="submit"
+                variant="primary"
+                size="sm"
+                isLoading={submitting}
+              />
+            </HStack>
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* EDIT MODAL */}
       <AdminModal
         open={Boolean(editing)}
         onClose={() => !submitting && setEditing(null)}
@@ -380,48 +374,32 @@ export function PortfolioManager({
             <input type="hidden" name="id" value={editing.id} />
             <input type="hidden" name="slug" value={editing.slug} />
 
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Judul Karya *</label>
-              <input name="title" required defaultValue={editing.title} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Nama Klien *</label>
-              <input
-                name="clientName"
-                required
-                defaultValue={editing.clientName}
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Kategori</label>
-              <select name="category" defaultValue={editing.category} className="input-field">
-                <option value="Web App">Web App</option>
-                <option value="Landing Page">Landing Page</option>
-                <option value="E-Commerce">E-Commerce</option>
-                <option value="Sistem Informasi">Sistem Informasi</option>
-                <option value="Mobile App">Mobile App</option>
-              </select>
-            </div>
+            <TextField label="Judul Karya" name="title" required defaultValue={editing.title} />
+            <TextField
+              label="Nama Klien"
+              name="clientName"
+              required
+              defaultValue={editing.clientName}
+            />
+            <SelectField
+              label="Kategori"
+              name="category"
+              options={CATEGORY_OPTIONS}
+              defaultValue={editing.category}
+            />
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Tahun</label>
-                <input
-                  name="projectYear"
-                  type="number"
-                  defaultValue={editing.projectYear}
-                  className="input-field font-mono"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink">Urutan</label>
-                <input
-                  name="sortOrder"
-                  type="number"
-                  defaultValue={editing.sortOrder}
-                  className="input-field font-mono"
-                />
-              </div>
+              <NumberField
+                label="Tahun"
+                name="projectYear"
+                defaultValue={editing.projectYear}
+                min={2000}
+              />
+              <NumberField
+                label="Urutan"
+                name="sortOrder"
+                defaultValue={editing.sortOrder}
+                min={0}
+              />
             </div>
 
             <div className="sm:col-span-2">
@@ -447,93 +425,72 @@ export function PortfolioManager({
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">URL Live / Demo</label>
-              <input
-                name="liveUrl"
-                type="url"
-                defaultValue={editing.liveUrl ?? ""}
-                placeholder="https://..."
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">
-                Tech Stack (pisahkan dengan koma)
-              </label>
-              <input
-                name="techStack"
-                defaultValue={(editing.techStack ?? []).join(", ")}
-                className="input-field font-mono text-sm"
+            <TextField
+              label="URL Live / Demo"
+              name="liveUrl"
+              type="url"
+              defaultValue={editing.liveUrl ?? ""}
+              placeholder="https://..."
+            />
+            <TextField
+              label="Tech Stack (pisahkan dengan koma)"
+              name="techStack"
+              defaultValue={(editing.techStack ?? []).join(", ")}
+            />
+
+            <div className="sm:col-span-2">
+              <TextField
+                label="Ringkasan Singkat"
+                name="summary"
+                required
+                defaultValue={editing.summary}
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">Ringkasan Singkat *</label>
-              <input name="summary" required defaultValue={editing.summary} className="input-field" />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-ink">Deskripsi Studi Kasus</label>
-              <textarea
+              <TextAreaField
+                label="Deskripsi Studi Kasus"
                 name="description"
                 rows={4}
                 defaultValue={editing.description}
-                className="input-field"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:col-span-2">
-              <div className="flex flex-wrap items-center gap-4">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    name="featured"
-                    defaultChecked={editing.featured}
-                    className="h-4 w-4 accent-brand-orange"
-                  />
-                  Unggulan
-                </label>
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    name="isPublished"
-                    defaultChecked={editing.isPublished}
-                    className="h-4 w-4 accent-brand-blue"
-                  />
-                  Terpublikasi
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={submitting}
+            <HStack
+              gap={4}
+              hAlign="between"
+              wrap="wrap"
+              className="border-t border-line pt-4 sm:col-span-2"
+            >
+              <HStack gap={4} wrap="wrap">
+                <CheckboxField label="Unggulan" name="featured" defaultChecked={editing.featured} />
+                <CheckboxField
+                  label="Terpublikasi"
+                  name="isPublished"
+                  defaultChecked={editing.isPublished}
+                />
+              </HStack>
+              <HStack gap={2}>
+                <Button
+                  label="Batal"
+                  variant="secondary"
+                  size="sm"
+                  isDisabled={submitting}
                   onClick={() => setEditing(null)}
-                  className="btn-secondary px-4 py-2 text-xs"
-                >
-                  Batal
-                </button>
-                <button
+                />
+                <Button
+                  label="Simpan Perubahan"
                   type="submit"
-                  disabled={submitting}
-                  className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Menyimpan...
-                    </>
-                  ) : (
-                    "Simpan Perubahan"
-                  )}
-                </button>
-              </div>
-            </div>
+                  variant="primary"
+                  size="sm"
+                  isLoading={submitting}
+                />
+              </HStack>
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* DELETE CONFIRM MODAL */}
       <ConfirmDeleteModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -544,6 +501,6 @@ export function PortfolioManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }

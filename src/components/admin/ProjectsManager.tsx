@@ -1,11 +1,18 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Compass, ArrowRight, ExternalLink, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Plus, Compass, ArrowRight, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import type { ClientProject } from "@/db/schema";
-import { PROJECT_STATUS_META, PRIORITY_META } from "@/lib/rbac";
 import {
   createClientProjectAction,
   updateClientProjectAction,
@@ -17,6 +24,43 @@ import {
   AdminToast,
   useAdminToast,
 } from "@/components/admin/AdminModal";
+import {
+  TextField,
+  TextAreaField,
+  SelectField,
+  NumberField,
+  DateField,
+  CheckboxField,
+} from "@/components/admin/AdminFields";
+import { PriorityBadge, ProjectStatusBadge } from "@/components/admin/AdminBadges";
+
+const SERVICE_CATEGORY_OPTIONS = [
+  { value: "Landing Page", label: "Landing Page" },
+  { value: "Web App", label: "Web App" },
+  { value: "E-Commerce", label: "E-Commerce" },
+  { value: "Sistem Informasi", label: "Sistem Informasi" },
+  { value: "UI/UX & Maintenance", label: "UI/UX & Maintenance" },
+];
+
+const CREATE_STATUS_OPTIONS = [
+  { value: "INQUIRY", label: "Diskusi Awal" },
+  { value: "PLANNING", label: "Perencanaan" },
+  { value: "IN_PROGRESS", label: "Sedang Dikerjakan" },
+  { value: "REVIEW", label: "Review & UAT" },
+  { value: "COMPLETED", label: "Selesai" },
+];
+
+const EDIT_STATUS_OPTIONS = [
+  ...CREATE_STATUS_OPTIONS,
+  { value: "ON_HOLD", label: "Ditunda" },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: "LOW", label: "Rendah" },
+  { value: "MEDIUM", label: "Normal" },
+  { value: "HIGH", label: "Tinggi" },
+  { value: "URGENT", label: "Mendesak" },
+];
 
 export function ProjectsManager({
   projects,
@@ -87,128 +131,118 @@ export function ProjectsManager({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-brand-orange uppercase">
+    <VStack gap={8}>
+      <HStack gap={4} hAlign="between" vAlign="end" wrap="wrap">
+        <VStack gap={1}>
+          <Text type="label" color="accent" weight="bold">
             Manajemen Project Client
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            Daftar Project Klien &amp; Kode Tracking
-          </h1>
-          <p className="mt-1 text-sm text-ink-secondary">
+          </Text>
+          <Heading level={1}>Daftar Project Klien &amp; Kode Tracking</Heading>
+          <Text type="body" color="secondary">
             Setiap project memiliki kode tracking unik untuk dipantau klien di{" "}
             <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs">/track</code>.
-          </p>
-        </div>
+          </Text>
+        </VStack>
 
         {canWrite && (
-          <button
-            type="button"
+          <Button
+            label="Tambah Project Client"
+            variant="primary"
+            icon={<Plus className="h-4 w-4" />}
             onClick={() => setCreateOpen(true)}
-            className="btn-primary shrink-0 text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Project Client
-          </button>
+          />
         )}
-      </div>
+      </HStack>
 
-      {/* Projects List */}
-      <div className="grid gap-4">
-        {projects.map((p) => (
-          <div
-            key={p.id}
-            className="surface-card flex flex-col justify-between gap-5 rounded-3xl p-6 md:flex-row md:items-center"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-subtle px-2.5 py-1 font-mono text-xs font-bold text-brand-blue">
-                  <Compass className="h-3.5 w-3.5" />
-                  {p.trackingCode}
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    PROJECT_STATUS_META[p.status].badgeClass
-                  }`}
-                >
-                  {PROJECT_STATUS_META[p.status].label}
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    PRIORITY_META[p.priority].badgeClass
-                  }`}
-                >
-                  Prioritas: {PRIORITY_META[p.priority].label}
-                </span>
-              </div>
+      {projects.length === 0 ? (
+        <EmptyState
+          title="Belum ada project client"
+          description="Klik tombol Tambah Project Client di atas untuk membuat project pertama."
+          headingLevel={3}
+          actions={
+            canWrite ? (
+              <Button
+                label="Tambah Project Client"
+                variant="primary"
+                onClick={() => setCreateOpen(true)}
+              />
+            ) : undefined
+          }
+        />
+      ) : (
+        <Grid columns={1} gap={4}>
+          {projects.map((p) => (
+            <Card key={p.id}>
+              <HStack gap={5} hAlign="between" vAlign="center" wrap="wrap">
+                <VStack gap={2}>
+                  <HStack gap={2} wrap="wrap">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-subtle px-2.5 py-1 font-mono text-xs font-bold text-brand-blue">
+                      <Compass className="h-3.5 w-3.5" />
+                      {p.trackingCode}
+                    </span>
+                    <ProjectStatusBadge status={p.status} />
+                    <PriorityBadge priority={p.priority} />
+                  </HStack>
 
-              <h2 className="mt-2.5 text-lg font-extrabold text-ink">{p.title}</h2>
-              <p className="mt-0.5 text-xs text-ink-secondary">
-                {p.clientName}
-                {p.clientCompany ? ` · ${p.clientCompany}` : ""} · {p.serviceCategory}
-                {p.budget ? ` · ${p.budget}` : ""}
-                {p.dueDate ? ` · Target: ${p.dueDate}` : ""}
-              </p>
+                  <Heading level={2}>{p.title}</Heading>
+                  <Text type="supporting" color="secondary">
+                    {p.clientName}
+                    {p.clientCompany ? ` · ${p.clientCompany}` : ""} · {p.serviceCategory}
+                    {p.budget ? ` · ${p.budget}` : ""}
+                    {p.dueDate ? ` · Target: ${p.dueDate}` : ""}
+                  </Text>
 
-              <div className="mt-3 max-w-md">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted">Progress</span>
-                  <span className="font-mono font-bold text-brand-orange">{p.progress}%</span>
-                </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-line">
-                  <div
-                    className="h-full rounded-full bg-brand-orange"
-                    style={{ width: `${p.progress}%` }}
+                  <div className="max-w-md">
+                    <ProgressBar
+                      label="Progress project"
+                      value={p.progress}
+                      hasValueLabel
+                      variant="accent"
+                    />
+                  </div>
+                </VStack>
+
+                <HStack gap={2} wrap="wrap">
+                  <Button
+                    href={`/track?code=${encodeURIComponent(p.trackingCode)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    label="Link Klien"
+                    variant="secondary"
+                    size="sm"
+                    icon={<ExternalLink className="h-3.5 w-3.5" />}
                   />
-                </div>
-              </div>
-            </div>
+                  {canWrite && (
+                    <Button
+                      label="Edit"
+                      variant="secondary"
+                      size="sm"
+                      icon={<Pencil className="h-3.5 w-3.5" />}
+                      onClick={() => setEditing(p)}
+                    />
+                  )}
+                  <Button
+                    href={`/admin/projects/${p.id}`}
+                    label="Milestone"
+                    variant="brand-blue"
+                    size="sm"
+                    endContent={<ArrowRight className="h-3.5 w-3.5" />}
+                  />
+                  {canWrite && (
+                    <IconButton
+                      label={`Hapus project ${p.title}`}
+                      icon={<Trash2 className="h-4 w-4" />}
+                      variant="destructive"
+                      onClick={() => setDeleting(p)}
+                    />
+                  )}
+                </HStack>
+              </HStack>
+            </Card>
+          ))}
+        </Grid>
+      )}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/track?code=${encodeURIComponent(p.trackingCode)}`}
-                target="_blank"
-                className="btn-secondary px-3 py-2 text-xs"
-              >
-                <ExternalLink className="h-3.5 w-3.5 text-brand-blue" />
-                Link Klien
-              </Link>
-              {canWrite && (
-                <button
-                  type="button"
-                  onClick={() => setEditing(p)}
-                  className="btn-secondary px-3 py-2 text-xs"
-                >
-                  <Pencil className="h-3.5 w-3.5 text-brand-orange" />
-                  Edit
-                </button>
-              )}
-              <Link href={`/admin/projects/${p.id}`} className="btn-blue px-3.5 py-2 text-xs">
-                Milestone
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              {canWrite && (
-                <button
-                  type="button"
-                  onClick={() => setDeleting(p)}
-                  aria-label={`Hapus project ${p.title}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        {projects.length === 0 && (
-          <div className="surface-card rounded-3xl p-10 text-center text-sm text-ink-muted">
-            Belum ada project client. Klik tombol &ldquo;Tambah Project Client&rdquo; di atas.
-          </div>
-        )}
-      </div>
-
-      {/* CREATE MODAL */}
       <AdminModal
         open={createOpen}
         onClose={() => !submitting && setCreateOpen(false)}
@@ -218,113 +252,88 @@ export function ProjectsManager({
       >
         <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Project *</label>
-            <input
+            <TextField
+              label="Nama Project"
               name="title"
               required
               placeholder="Contoh: Aplikasi Kasir & Katalog Toko Berkah"
-              className="input-field"
             />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Kode Tracking (opsional)</label>
-            <input
-              name="trackingCode"
-              placeholder="Auto KL-2026-XXX"
-              className="input-field font-mono uppercase"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Nama Klien *</label>
-            <input name="clientName" required placeholder="Nama PIC klien" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Email Klien *</label>
-            <input
-              name="clientEmail"
-              type="email"
-              required
-              placeholder="klien@perusahaan.com"
-              className="input-field"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Perusahaan / Brand</label>
-            <input name="clientCompany" placeholder="PT / CV / Brand" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Kategori Layanan</label>
-            <select name="serviceCategory" className="input-field">
-              <option value="Landing Page">Landing Page</option>
-              <option value="Web App">Web App</option>
-              <option value="E-Commerce">E-Commerce</option>
-              <option value="Sistem Informasi">Sistem Informasi</option>
-              <option value="UI/UX & Maintenance">UI/UX &amp; Maintenance</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Status Awal</label>
-            <select name="status" defaultValue="PLANNING" className="input-field">
-              <option value="INQUIRY">Diskusi Awal</option>
-              <option value="PLANNING">Perencanaan</option>
-              <option value="IN_PROGRESS">Sedang Dikerjakan</option>
-              <option value="REVIEW">Review &amp; UAT</option>
-              <option value="COMPLETED">Selesai</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Prioritas</label>
-            <select name="priority" defaultValue="MEDIUM" className="input-field">
-              <option value="LOW">Rendah</option>
-              <option value="MEDIUM">Normal</option>
-              <option value="HIGH">Tinggi</option>
-              <option value="URGENT">Mendesak</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Budget / Kontrak</label>
-            <input name="budget" placeholder="Rp 10.000.000" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">Target Selesai</label>
-            <input name="dueDate" type="date" className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-ink">URL Preview Staging</label>
-            <input name="stagingUrl" type="url" placeholder="https://..." className="input-field" />
-          </div>
+          <TextField
+            label="Kode Tracking (opsional)"
+            name="trackingCode"
+            placeholder="Auto KL-2026-XXX"
+            description="Dibiarkan kosong untuk membuat kode otomatis."
+          />
+          <TextField
+            label="Nama Klien"
+            name="clientName"
+            required
+            placeholder="Nama PIC klien"
+          />
+          <TextField
+            label="Email Klien"
+            name="clientEmail"
+            type="email"
+            required
+            placeholder="klien@perusahaan.com"
+          />
+          <TextField
+            label="Perusahaan / Brand"
+            name="clientCompany"
+            placeholder="PT / CV / Brand"
+          />
+          <SelectField
+            label="Kategori Layanan"
+            name="serviceCategory"
+            options={SERVICE_CATEGORY_OPTIONS}
+          />
+          <SelectField
+            label="Status Awal"
+            name="status"
+            options={CREATE_STATUS_OPTIONS}
+            defaultValue="PLANNING"
+          />
+          <SelectField
+            label="Prioritas"
+            name="priority"
+            options={PRIORITY_OPTIONS}
+            defaultValue="MEDIUM"
+          />
+          <TextField label="Budget / Kontrak" name="budget" placeholder="Rp 10.000.000" />
+          <DateField label="Target Selesai" name="dueDate" />
+          <TextField
+            label="URL Preview Staging"
+            name="stagingUrl"
+            type="url"
+            placeholder="https://..."
+          />
           <div className="sm:col-span-2 lg:col-span-3">
-            <label className="mb-1 block text-xs font-bold text-ink">Catatan Internal</label>
-            <textarea name="notes" rows={2} className="input-field" />
+            <TextAreaField label="Catatan Internal" name="notes" rows={2} />
           </div>
-          <div className="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2 lg:col-span-3">
-            <button
-              type="button"
-              disabled={submitting}
+          <HStack
+            gap={2}
+            justify="end"
+            className="border-t border-line pt-4 sm:col-span-2 lg:col-span-3"
+          >
+            <Button
+              label="Batal"
+              variant="secondary"
+              size="sm"
+              isDisabled={submitting}
               onClick={() => setCreateOpen(false)}
-              className="btn-secondary px-4 py-2 text-xs"
-            >
-              Batal
-            </button>
-            <button
+            />
+            <Button
+              label="Simpan Project"
               type="submit"
-              disabled={submitting}
-              className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Menyimpan...
-                </>
-              ) : (
-                "Simpan Project"
-              )}
-            </button>
-          </div>
+              variant="primary"
+              size="sm"
+              isLoading={submitting}
+            />
+          </HStack>
         </form>
       </AdminModal>
 
-      {/* EDIT MODAL */}
       <AdminModal
         open={Boolean(editing)}
         onClose={() => !submitting && setEditing(null)}
@@ -333,104 +342,95 @@ export function ProjectsManager({
         maxWidth="max-w-3xl"
       >
         {editing && (
-          <form key={editing.id} onSubmit={handleUpdate} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <form
+            key={editing.id}
+            onSubmit={handleUpdate}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
             <input type="hidden" name="id" value={editing.id} />
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="mb-1 block text-xs font-bold text-ink">Nama Project *</label>
-              <input name="title" required defaultValue={editing.title} className="input-field" />
+              <TextField label="Nama Project" name="title" required defaultValue={editing.title} />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Nama Klien *</label>
-              <input name="clientName" required defaultValue={editing.clientName} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Email Klien *</label>
-              <input name="clientEmail" type="email" required defaultValue={editing.clientEmail} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Perusahaan</label>
-              <input name="clientCompany" defaultValue={editing.clientCompany ?? ""} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Status</label>
-              <select name="status" defaultValue={editing.status} className="input-field">
-                <option value="INQUIRY">Diskusi Awal</option>
-                <option value="PLANNING">Perencanaan</option>
-                <option value="IN_PROGRESS">Sedang Dikerjakan</option>
-                <option value="REVIEW">Review &amp; UAT</option>
-                <option value="COMPLETED">Selesai</option>
-                <option value="ON_HOLD">Ditunda</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Prioritas</label>
-              <select name="priority" defaultValue={editing.priority} className="input-field">
-                <option value="LOW">Rendah</option>
-                <option value="MEDIUM">Normal</option>
-                <option value="HIGH">Tinggi</option>
-                <option value="URGENT">Mendesak</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Progress (%)</label>
-              <input name="progress" type="number" min={0} max={100} defaultValue={editing.progress} className="input-field font-mono" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Budget</label>
-              <input name="budget" defaultValue={editing.budget ?? ""} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">Target Selesai</label>
-              <input name="dueDate" type="date" defaultValue={editing.dueDate ?? ""} className="input-field" />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-ink">URL Staging</label>
-              <input name="stagingUrl" type="url" defaultValue={editing.stagingUrl ?? ""} className="input-field" />
-            </div>
+            <TextField
+              label="Nama Klien"
+              name="clientName"
+              required
+              defaultValue={editing.clientName}
+            />
+            <TextField
+              label="Email Klien"
+              name="clientEmail"
+              type="email"
+              required
+              defaultValue={editing.clientEmail}
+            />
+            <TextField
+              label="Perusahaan"
+              name="clientCompany"
+              defaultValue={editing.clientCompany ?? ""}
+            />
+            <SelectField
+              label="Status"
+              name="status"
+              options={EDIT_STATUS_OPTIONS}
+              defaultValue={editing.status}
+            />
+            <SelectField
+              label="Prioritas"
+              name="priority"
+              options={PRIORITY_OPTIONS}
+              defaultValue={editing.priority}
+            />
+            <NumberField
+              label="Progress (%)"
+              name="progress"
+              min={0}
+              max={100}
+              defaultValue={editing.progress}
+            />
+            <TextField label="Budget" name="budget" defaultValue={editing.budget ?? ""} />
+            <DateField label="Target Selesai" name="dueDate" defaultValue={editing.dueDate ?? ""} />
+            <TextField
+              label="URL Staging"
+              name="stagingUrl"
+              type="url"
+              defaultValue={editing.stagingUrl ?? ""}
+            />
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="mb-1 block text-xs font-bold text-ink">Catatan</label>
-              <textarea name="notes" rows={2} defaultValue={editing.notes ?? ""} className="input-field" />
+              <TextAreaField label="Catatan" name="notes" rows={2} defaultValue={editing.notes ?? ""} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 sm:col-span-2 lg:col-span-3">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
-                <input
-                  type="checkbox"
-                  name="isPublicTracking"
-                  defaultChecked={editing.isPublicTracking}
-                  className="h-4 w-4 accent-brand-blue"
-                />
-                Aktifkan Tracking Publik (/track)
-              </label>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={submitting}
+            <HStack
+              gap={3}
+              hAlign="between"
+              wrap="wrap"
+              className="border-t border-line pt-4 sm:col-span-2 lg:col-span-3"
+            >
+              <CheckboxField
+                label="Aktifkan Tracking Publik (/track)"
+                name="isPublicTracking"
+                defaultChecked={editing.isPublicTracking}
+              />
+              <HStack gap={2}>
+                <Button
+                  label="Batal"
+                  variant="secondary"
+                  size="sm"
+                  isDisabled={submitting}
                   onClick={() => setEditing(null)}
-                  className="btn-secondary px-4 py-2 text-xs"
-                >
-                  Batal
-                </button>
-                <button
+                />
+                <Button
+                  label="Simpan Perubahan"
                   type="submit"
-                  disabled={submitting}
-                  className="btn-primary px-5 py-2 text-xs disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Menyimpan...
-                    </>
-                  ) : (
-                    "Simpan Perubahan"
-                  )}
-                </button>
-              </div>
-            </div>
+                  variant="primary"
+                  size="sm"
+                  isLoading={submitting}
+                />
+              </HStack>
+            </HStack>
           </form>
         )}
       </AdminModal>
 
-      {/* DELETE MODAL */}
       <ConfirmDeleteModal
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -441,6 +441,6 @@ export function ProjectsManager({
       />
 
       <AdminToast toast={toast} onClose={clearToast} />
-    </div>
+    </VStack>
   );
 }
