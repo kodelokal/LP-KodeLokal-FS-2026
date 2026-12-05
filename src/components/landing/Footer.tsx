@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Compass, ShieldCheck, UserPlus, MessageCircle } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
 import type { SiteSettings } from "@/db/schema";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
@@ -154,23 +153,19 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </div>
       </div>
 
-      {/* Floating WhatsApp Chat Mimin Pill (same link and text as before) */}
-      <span className="fixed right-5 bottom-5 z-40">
-        <Button
-          href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
-            "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
-          )}`}
-          as="a"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat Mimin KodeLokal lewat WhatsApp"
-          label="Chat Mimin"
-          variant="primary"
-          elevation="high"
-          className="rounded-full"
-          icon={<MessageCircle className="h-4 w-4" />}
-        />
-      </span>
+      {/* Floating WhatsApp Chat Mimin Pill (green from pre-Astryx design: emerald-500 #00bc7d) */}
+      <a
+        href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
+          "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat Mimin KodeLokal lewat WhatsApp"
+        className="fixed right-4 bottom-4 z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#00bc7d] text-xs font-bold text-[#102a43] shadow-lg transition-transform hover:scale-105 hover:bg-[#009966] hover:text-[#081827] sm:right-5 sm:bottom-5 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+      >
+        <MessageCircle className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">Chat Mimin</span>
+      </a>
     </footer>
   );
 }
