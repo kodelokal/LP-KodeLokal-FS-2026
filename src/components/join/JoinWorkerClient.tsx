@@ -14,7 +14,6 @@ import {
   Send,
   Search,
   CheckCircle2,
-  Loader2,
   ArrowRight,
   Copy,
   Check,
@@ -24,6 +23,13 @@ import type { ApplicationStatus } from "@/db/schema";
 import { APPLICATION_STATUS_META } from "@/lib/rbac";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { MascotPose } from "@/components/ui/MascotPose";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Banner } from "@astryxdesign/core/Banner";
 
 const OPEN_SPECIALTIES = [
   {
@@ -126,6 +132,15 @@ export function JoinWorkerClient() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Astryx inputs set aria-required, not native `required`/`minLength`: check here.
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.skills.trim() || !form.bio.trim()) {
+      setError("Lengkapi dulu semua isian yang wajib ya.");
+      return;
+    }
+    if (form.password.length < 8) {
+      setError("Password minimal 8 karakter.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -212,14 +227,8 @@ export function JoinWorkerClient() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a href="#daftar-worker" className="btn-primary rounded-full px-6 text-sm">
-                  Daftar Jadi Worker
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <a href="#cek-status" className="btn-secondary rounded-full px-5 text-sm">
-                  <Search className="h-4 w-4 text-brand-blue" />
-                  Cek Status Lamaran
-                </a>
+                <Button href="#daftar-worker" as="a" label="Daftar Jadi Worker" variant="primary" endContent={<ArrowRight className="h-4 w-4" />} />
+                <Button href="#cek-status" as="a" label="Cek Status Lamaran" variant="secondary" icon={<Search className="h-4 w-4 text-brand-blue" />} />
                 <a
                   href="/api/auth/login"
                   className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold text-brand-blue hover:text-brand-orange"
@@ -231,21 +240,21 @@ export function JoinWorkerClient() {
 
               {/* 3 Quick Perks */}
               <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                <div className="surface-card rounded-2xl p-3.5">
+                <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
                   <KanbanSquare className="h-4 w-4 text-brand-blue" />
                   <p className="mt-2 text-xs font-bold text-ink">Task Board Rapi</p>
                   <p className="mt-0.5 text-[11px] text-ink-secondary">
                     Brief jelas per milestone langsung di Worker Hub.
                   </p>
                 </div>
-                <div className="surface-card rounded-2xl p-3.5">
+                <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
                   <Clock className="h-4 w-4 text-brand-orange" />
                   <p className="mt-2 text-xs font-bold text-ink">100% Remote Fleksibel</p>
                   <p className="mt-0.5 text-[11px] text-ink-secondary">
                     Atur ketersediaan (Tersedia / Fokus / Off) sendiri.
                   </p>
                 </div>
-                <div className="surface-card rounded-2xl p-3.5">
+                <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
                   <Wallet className="h-4 w-4 text-emerald-500" />
                   <p className="mt-2 text-xs font-bold text-ink">Fee Transparan</p>
                   <p className="mt-0.5 text-[11px] text-ink-secondary">
@@ -283,12 +292,8 @@ export function JoinWorkerClient() {
               const Icon = role.icon;
               const isOrange = role.accent === "orange";
               return (
-                <button
-                  key={role.name}
-                  type="button"
-                  onClick={() => selectSpecialty(role.name)}
-                  className="surface-card surface-card-interactive flex items-start gap-4 rounded-3xl p-5 text-left"
-                >
+                <ClickableCard key={role.name} label={`Daftar peran ${role.name}`} onClick={() => selectSpecialty(role.name)} padding={5}>
+                <div className="flex items-start gap-4 text-left">
                   <span
                     className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                       isOrange
@@ -305,7 +310,8 @@ export function JoinWorkerClient() {
                       Daftar Peran Ini →
                     </span>
                   </div>
-                </button>
+                </div>
+                </ClickableCard>
               );
             })}
           </div>
@@ -325,11 +331,11 @@ export function JoinWorkerClient() {
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {WORKER_STEPS.map((s) => (
-              <div key={s.num} className="surface-card rounded-3xl p-6">
+              <Card key={s.num} padding={6}>
                 <span className="font-mono text-2xl font-extrabold text-brand-blue">{s.num}</span>
                 <h3 className="mt-3 text-base font-bold text-ink">{s.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{s.desc}</p>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
@@ -346,7 +352,7 @@ export function JoinWorkerClient() {
             subtitle="Isi data diri dan portofoliomu. Password yang kamu buat di sini akan langsung aktif untuk login begitu lamaran disetujui tim."
           />
 
-          <div className="surface-card mt-10 rounded-3xl p-6 sm:p-10">
+          <div className="mt-10"><Card padding={6}>
             {submittedCode ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -370,243 +376,154 @@ export function JoinWorkerClient() {
                   <span className="font-mono text-lg font-extrabold text-brand-orange">
                     {submittedCode}
                   </span>
-                  <button
-                    type="button"
+                  <Button
+                    label={copied ? "Disalin" : "Salin"}
+                    size="sm"
+                    variant="ghost"
+                    icon={copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     onClick={copyCode}
-                    className="inline-flex items-center gap-1 rounded-lg bg-surface px-2.5 py-1 text-xs font-bold text-brand-blue hover:bg-subtle"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? "Disalin" : "Salin"}
-                  </button>
+                  />
                 </div>
 
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <a href="#cek-status" className="btn-blue text-xs">
-                    Cek Status Sekarang
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedCode(null)}
-                    className="btn-secondary text-xs"
-                  >
-                    Daftar Lagi
-                  </button>
+                  <Button href="#cek-status" as="a" label="Cek Status Sekarang" variant="brand-blue" size="sm" />
+                  <Button label="Daftar Lagi" variant="secondary" size="sm" onClick={() => setSubmittedCode(null)} />
                 </div>
               </motion.div>
             ) : (
               <form id="worker-apply-form" onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="wrk-name" className="mb-1.5 block text-xs font-bold text-ink">
-                      Nama Lengkap *
-                    </label>
-                    <input
-                      id="wrk-name"
-                      required
-                      type="text"
-                      placeholder="Contoh: Reza Mahendra"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-phone" className="mb-1.5 block text-xs font-bold text-ink">
-                      No. WhatsApp Aktif *
-                    </label>
-                    <input
-                      id="wrk-phone"
-                      required
-                      type="tel"
-                      placeholder="0812xxxxxxxx"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
+                  <TextInput
+                    id="wrk-name"
+                    label="Nama Lengkap"
+                    isRequired
+                    autoComplete="name"
+                    placeholder="Contoh: Reza Mahendra"
+                    value={form.name}
+                    onChange={(v) => setForm({ ...form, name: v })}
+                  />
+                  <TextInput
+                    id="wrk-phone"
+                    label="No. WhatsApp Aktif"
+                    type="tel"
+                    isRequired
+                    autoComplete="tel"
+                    placeholder="0812xxxxxxxx"
+                    value={form.phone}
+                    onChange={(v) => setForm({ ...form, phone: v })}
+                  />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="wrk-email" className="mb-1.5 block text-xs font-bold text-ink">
-                      Email (untuk login Worker Hub nanti) *
-                    </label>
-                    <input
-                      id="wrk-email"
-                      required
-                      type="email"
-                      placeholder="kamu@email.com"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-pass" className="mb-1.5 block text-xs font-bold text-ink">
-                      Buat Password Akun (min. 8 karakter) *
-                    </label>
-                    <input
-                      id="wrk-pass"
-                      required
-                      minLength={8}
-                      type="password"
-                      placeholder="Minimal 8 karakter"
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
+                  <TextInput
+                    id="wrk-email"
+                    label="Email (untuk login Worker Hub nanti)"
+                    type="email"
+                    isRequired
+                    autoComplete="email"
+                    placeholder="kamu@email.com"
+                    value={form.email}
+                    onChange={(v) => setForm({ ...form, email: v })}
+                  />
+                  <TextInput
+                    id="wrk-pass"
+                    label="Buat Password Akun (min. 8 karakter)"
+                    type="password"
+                    isRequired
+                    autoComplete="new-password"
+                    placeholder="Minimal 8 karakter"
+                    value={form.password}
+                    onChange={(v) => setForm({ ...form, password: v })}
+                  />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <label htmlFor="wrk-spec" className="mb-1.5 block text-xs font-bold text-ink">
-                      Spesialisasi Utama *
-                    </label>
-                    <select
-                      id="wrk-spec"
-                      value={form.specialty}
-                      onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-                      className="input-field"
-                    >
-                      {OPEN_SPECIALTIES.map((s) => (
-                        <option key={s.name} value={s.name}>
-                          {s.name}
-                        </option>
-                      ))}
-                      <option value="Lainnya">Lainnya</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-exp" className="mb-1.5 block text-xs font-bold text-ink">
-                      Level Pengalaman
-                    </label>
-                    <select
-                      id="wrk-exp"
-                      value={form.experienceLevel}
-                      onChange={(e) => setForm({ ...form, experienceLevel: e.target.value })}
-                      className="input-field"
-                    >
-                      <option value="Junior (< 1 thn)">Junior (&lt; 1 thn)</option>
-                      <option value="Mid-Level (1–3 thn)">Mid-Level (1–3 thn)</option>
-                      <option value="Senior (3+ thn)">Senior (3+ thn)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-rate" className="mb-1.5 block text-xs font-bold text-ink">
-                      Rate Harapan / Jam (Rp)
-                    </label>
-                    <input
-                      id="wrk-rate"
-                      type="number"
-                      min={0}
-                      placeholder="75000 (opsional)"
-                      value={form.expectedHourlyRate}
-                      onChange={(e) => setForm({ ...form, expectedHourlyRate: e.target.value })}
-                      className="input-field font-mono"
-                    />
-                  </div>
+                  <Selector
+                    label="Spesialisasi Utama"
+                    isRequired
+                    options={[...OPEN_SPECIALTIES.map((s) => ({ value: s.name, label: s.name })), { value: "Lainnya", label: "Lainnya" }]}
+                    value={form.specialty}
+                    onChange={(v) => v && setForm({ ...form, specialty: v })}
+                  />
+                  <Selector
+                    label="Level Pengalaman"
+                    options={["Junior (< 1 thn)", "Mid-Level (1–3 thn)", "Senior (3+ thn)"]}
+                    value={form.experienceLevel}
+                    onChange={(v) => v && setForm({ ...form, experienceLevel: v })}
+                  />
+                  <TextInput
+                    id="wrk-rate"
+                    label="Rate Harapan / Jam (Rp)"
+                    inputMode="numeric"
+                    controlClassName="font-mono"
+                    placeholder="75000 (opsional)"
+                    value={form.expectedHourlyRate}
+                    onChange={(v) => setForm({ ...form, expectedHourlyRate: v })}
+                  />
                 </div>
 
-                <div>
-                  <label htmlFor="wrk-skills" className="mb-1.5 block text-xs font-bold text-ink">
-                    Skill / Tech Stack Utama (pisahkan dengan koma) *
-                  </label>
-                  <input
+                  <TextInput
                     id="wrk-skills"
-                    required
-                    type="text"
+                    label="Skill / Tech Stack Utama (pisahkan dengan koma)"
+                    isRequired
+                    controlClassName="font-mono"
                     placeholder="Next.js, TypeScript, Tailwind CSS, PostgreSQL, Figma"
                     value={form.skills}
-                    onChange={(e) => setForm({ ...form, skills: e.target.value })}
-                    className="input-field font-mono text-sm"
+                    onChange={(v) => setForm({ ...form, skills: v })}
                   />
-                </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <label htmlFor="wrk-github" className="mb-1.5 block text-xs font-bold text-ink">
-                      Link GitHub
-                    </label>
-                    <input
-                      id="wrk-github"
-                      type="text"
-                      placeholder="https://github.com/..."
-                      value={form.githubUrl}
-                      onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-port" className="mb-1.5 block text-xs font-bold text-ink">
-                      Link Portofolio / Behance
-                    </label>
-                    <input
-                      id="wrk-port"
-                      type="text"
-                      placeholder="https://..."
-                      value={form.portfolioUrl}
-                      onChange={(e) => setForm({ ...form, portfolioUrl: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="wrk-li" className="mb-1.5 block text-xs font-bold text-ink">
-                      Link LinkedIn
-                    </label>
-                    <input
-                      id="wrk-li"
-                      type="text"
-                      placeholder="https://linkedin.com/in/..."
-                      value={form.linkedinUrl}
-                      onChange={(e) => setForm({ ...form, linkedinUrl: e.target.value })}
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="wrk-bio" className="mb-1.5 block text-xs font-bold text-ink">
-                    Ceritakan Pengalaman &amp; Project Terbaikmu *
-                  </label>
-                  <textarea
-                    id="wrk-bio"
-                    required
-                    rows={4}
-                    placeholder="Ceritain santai aja — project apa yang pernah kamu bangun, peranmu di sana, dan jam kerja fleksibel yang cocok buatmu..."
-                    value={form.bio}
-                    onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                    className="input-field resize-y"
+                  <TextInput
+                    id="wrk-github"
+                    label="Link GitHub"
+                    type="url"
+                    placeholder="https://github.com/..."
+                    value={form.githubUrl}
+                    onChange={(v) => setForm({ ...form, githubUrl: v })}
+                  />
+                  <TextInput
+                    id="wrk-port"
+                    label="Link Portofolio / Behance"
+                    type="url"
+                    placeholder="https://..."
+                    value={form.portfolioUrl}
+                    onChange={(v) => setForm({ ...form, portfolioUrl: v })}
+                  />
+                  <TextInput
+                    id="wrk-li"
+                    label="Link LinkedIn"
+                    type="url"
+                    placeholder="https://linkedin.com/in/..."
+                    value={form.linkedinUrl}
+                    onChange={(v) => setForm({ ...form, linkedinUrl: v })}
                   />
                 </div>
 
-                {error && (
-                  <div className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-                    {error}
-                  </div>
-                )}
+                <TextArea
+                  id="wrk-bio"
+                  label="Ceritakan Pengalaman & Project Terbaikmu"
+                  isRequired
+                  rows={4}
+                  placeholder="Ceritain santai aja — project apa yang pernah kamu bangun, peranmu di sana, dan jam kerja fleksibel yang cocok buatmu..."
+                  value={form.bio}
+                  onChange={(v) => setForm({ ...form, bio: v })}
+                />
 
-                <button
+                {error && <Banner status="error" title={error} collapsible={false} />}
+
+                <Button
                   id="wrk-submit-btn"
                   type="submit"
-                  disabled={submitting}
-                  className="btn-primary w-full rounded-full py-3.5 text-sm disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Mengirim Pendaftaran...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      Kirim Pendaftaran Worker
-                    </>
-                  )}
-                </button>
+                  label={submitting ? "Mengirim Pendaftaran..." : "Kirim Pendaftaran Worker"}
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  isLoading={submitting}
+                  icon={<Send className="h-4 w-4" />}
+                />
               </form>
             )}
-          </div>
+          </Card></div>
         </div>
       </section>
 
@@ -629,27 +546,18 @@ export function JoinWorkerClient() {
 
           <form
             onSubmit={handleLookup}
-            className="surface-card mt-6 flex flex-col gap-3 rounded-2xl p-3 sm:flex-row"
+            className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 text-left shadow-sm sm:flex-row sm:items-end"
           >
-            <input
-              type="text"
-              value={lookupQuery}
-              onChange={(e) => setLookupQuery(e.target.value)}
-              placeholder="Kode WRK-2026-... atau email kamu"
-              className="input-field flex-1"
-            />
-            <button
-              type="submit"
-              disabled={lookupLoading}
-              className="btn-blue shrink-0 text-xs disabled:opacity-60"
-            >
-              {lookupLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Search className="h-4 w-4" />
-              )}
-              Cek Status
-            </button>
+            <div className="flex-1">
+              <TextInput
+                label="Kode pendaftaran atau email"
+                isLabelHidden
+                value={lookupQuery}
+                onChange={(v) => setLookupQuery(v)}
+                placeholder="Kode WRK-2026-... atau email kamu"
+              />
+            </div>
+            <Button type="submit" label="Cek Status" variant="brand-blue" isLoading={lookupLoading} icon={<Search className="h-4 w-4" />} />
           </form>
 
           {lookupError && (
@@ -662,7 +570,7 @@ export function JoinWorkerClient() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="surface-card mt-6 rounded-3xl p-6 text-left"
+              className="mt-6 rounded-3xl border border-line bg-surface p-6 text-left shadow-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-brand-blue">
@@ -686,10 +594,7 @@ export function JoinWorkerClient() {
 
               {lookupResult.status === "APPROVED" && (
                 <div className="mt-5 border-t border-line pt-4">
-                  <a href="/api/auth/login" className="btn-primary text-xs">
-                    <LogIn className="h-4 w-4" />
-                    Masuk ke Ruang Kerja Worker via SSO
-                  </a>
+                  <Button href="/api/auth/login" as="a" label="Masuk ke Ruang Kerja Worker via SSO" variant="primary" size="sm" icon={<LogIn className="h-4 w-4" />} />
                 </div>
               )}
             </motion.div>

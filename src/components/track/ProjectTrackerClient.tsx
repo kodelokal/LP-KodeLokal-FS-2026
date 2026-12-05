@@ -10,11 +10,14 @@ import {
   ExternalLink,
   Calendar,
   Building2,
-  Loader2,
 } from "lucide-react";
 import type { ProjectStatus, TaskStatus } from "@/db/schema";
 import { PROJECT_STATUS_META, TASK_STATUS_META } from "@/lib/rbac";
 import { MascotPose } from "@/components/ui/MascotPose";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 
 export type PublicTrackedProject = {
   id: string;
@@ -100,42 +103,37 @@ export function ProjectTrackerClient({
           e.preventDefault();
           lookup(code);
         }}
-        className="surface-card mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl p-3 sm:flex-row"
+        className="mx-auto mt-8 flex max-w-xl flex-col gap-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:flex-row sm:items-end"
       >
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-          <input
+        <div className="flex-1">
+          <TextInput
             id="track-code-input"
-            type="text"
+            label="Kode tracking"
+            isLabelHidden
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(v) => setCode(v)}
             placeholder="Masukkan kode, mis. KL-2026-001"
-            className="input-field pl-10 font-mono uppercase"
+            startIcon={<Search className="h-4 w-4" />}
+            autoCapitalize="characters"
+            enterKeyHint="search"
+            controlClassName="font-mono uppercase"
           />
         </div>
-        <button
+        <Button
           id="track-search-btn"
           type="submit"
-          disabled={loading}
-          className="btn-primary shrink-0 text-sm disabled:opacity-60"
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Lacak Sekarang
-        </button>
+          label="Lacak Sekarang"
+          variant="primary"
+          isLoading={loading}
+          icon={<Search className="h-4 w-4" />}
+        />
       </form>
 
       {/* Demo quick codes */}
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted">
         <span>Coba kode demo:</span>
         {["KL-2026-001", "KL-2026-002"].map((demo) => (
-          <button
-            key={demo}
-            type="button"
-            onClick={() => lookup(demo)}
-            className="rounded-lg border border-line bg-surface px-2.5 py-1 font-mono font-semibold text-brand-blue transition-colors hover:border-brand-orange hover:text-brand-orange"
-          >
-            {demo}
-          </button>
+          <Button key={demo} label={demo} size="sm" variant="secondary" className="font-mono" onClick={() => lookup(demo)} />
         ))}
       </div>
 
@@ -144,7 +142,7 @@ export function ProjectTrackerClient({
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="surface-card mt-10 flex flex-col items-center rounded-3xl p-8 text-center"
+          className="mt-10 flex flex-col items-center rounded-3xl border border-line bg-surface p-8 text-center shadow-sm"
         >
           <MascotPose pose="confused" size={120} float={false} />
           <h2 className="mt-4 text-lg font-bold text-ink">Kode Tidak Ditemukan</h2>
@@ -154,7 +152,7 @@ export function ProjectTrackerClient({
 
       {/* Initial Empty State */}
       {!project && !error && (
-        <div className="surface-card mt-10 flex flex-col items-center rounded-3xl p-10 text-center">
+        <div className="mt-10 flex flex-col items-center rounded-3xl border border-line bg-surface p-10 text-center shadow-sm">
           <MascotPose pose="coding" size={135} bubble="Masukkan kode project kamu di atas!" />
           <p className="mt-4 max-w-md text-sm text-ink-secondary">
             Data progress diperbarui langsung oleh tim developer dan PM KodeLokal setiap kali
@@ -173,7 +171,7 @@ export function ProjectTrackerClient({
           className="mt-10 space-y-6"
         >
           {/* Summary Card */}
-          <div className="surface-card rounded-3xl p-6 sm:p-8">
+          <Card padding={6}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -210,15 +208,16 @@ export function ProjectTrackerClient({
               </div>
 
               {project.stagingUrl && (
-                <a
+                <Button
                   href={project.stagingUrl}
+                  as="a"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary text-xs"
-                >
-                  Preview Staging
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                  label="Preview Staging"
+                  variant="secondary"
+                  size="sm"
+                  endContent={<ExternalLink className="h-3.5 w-3.5" />}
+                />
               )}
             </div>
 
@@ -230,19 +229,18 @@ export function ProjectTrackerClient({
                   {project.progress}%
                 </span>
               </div>
-              <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-line">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, Math.max(0, project.progress))}%` }}
-                  transition={{ duration: 0.7, ease: "easeOut" }}
-                  className="h-full rounded-full bg-brand-orange"
+              <div className="mt-2.5">
+                <ProgressBar
+                  label="Progress Keseluruhan"
+                  isLabelHidden
+                  value={Math.min(100, Math.max(0, project.progress))}
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Milestones Timeline */}
-          <div className="surface-card rounded-3xl p-6 sm:p-8">
+          <Card padding={6}>
             <h3 className="text-lg font-bold text-ink">Tahapan Milestone</h3>
             {project.milestones.length === 0 ? (
               <p className="mt-3 text-sm text-ink-secondary">
@@ -296,7 +294,7 @@ export function ProjectTrackerClient({
                 })}
               </ol>
             )}
-          </div>
+          </Card>
         </motion.div>
       )}
     </div>

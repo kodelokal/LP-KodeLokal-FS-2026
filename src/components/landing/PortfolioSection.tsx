@@ -8,6 +8,8 @@ import { ArrowUpRight } from "lucide-react";
 import type { Portfolio } from "@/db/schema";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { MascotPose } from "@/components/ui/MascotPose";
+import { TabList, Tab } from "@astryxdesign/core/TabList";
+import { Card } from "@astryxdesign/core/Card";
 
 export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
   const categories = React.useMemo(() => {
@@ -34,37 +36,12 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
         />
 
         {/* Centered Category Tabs */}
-        <div
-          className="mt-9 flex flex-wrap items-center justify-center gap-2"
-          role="tablist"
-          aria-label="Filter kategori portofolio"
-        >
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(cat)}
-                className={`relative rounded-full px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                  isActive
-                    ? "text-white"
-                    : "border border-line bg-surface text-ink-secondary hover:border-brand-blue hover:text-ink"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="portfolio-tab-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-brand-blue"
-                  />
-                )}
-                <span className="relative z-10">{cat}</span>
-              </button>
-            );
-          })}
+        <div className="mt-9 flex justify-center">
+          <TabList value={activeCategory} onChange={setActiveCategory} aria-label="Filter kategori portofolio">
+            {categories.map((cat) => (
+              <Tab key={cat} value={cat} label={cat} />
+            ))}
+          </TabList>
         </div>
 
         {/* Clean 3-Column Portfolio Grid (linking directly to /portfolio/[slug]) */}
@@ -84,7 +61,7 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
                   href={`/portfolio/${item.slug}`}
                   className="flex h-full flex-col focus-visible:outline-none"
                 >
-                  <div className="surface-card relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-elevated">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line bg-elevated shadow-sm">
                     <Image
                       src={item.imageUrl}
                       alt={item.title}
@@ -118,11 +95,15 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
         </motion.div>
 
         {filtered.length === 0 && (
-          <div className="surface-card mt-10 flex flex-col items-center rounded-3xl p-10 text-center">
-            <MascotPose pose="confused" size={110} float={false} />
-            <p className="mt-4 text-sm font-medium text-ink-secondary">
-              Belum ada karya di kategori ini, coba pilih kategori lain ya!
-            </p>
+          <div className="mt-10">
+            <Card padding={10}>
+              <div className="flex flex-col items-center text-center">
+                <MascotPose pose="confused" size={110} float={false} />
+                <p className="mt-4 text-sm font-medium text-ink-secondary">
+                  Belum ada karya di kategori ini, coba pilih kategori lain ya!
+                </p>
+              </div>
+            </Card>
           </div>
         )}
       </div>

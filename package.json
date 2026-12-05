@@ -12,7 +12,11 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@astryxdesign/cli": "0.7.19",
+    "@astryxdesign/core": "0.7.19",
+    "@astryxdesign/theme-neutral": "0.7.19",
     "@neondatabase/serverless": "^1.2.1",
+    "@stylexjs/stylex": "0.19.2",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "drizzle-orm": "^0.45.4",

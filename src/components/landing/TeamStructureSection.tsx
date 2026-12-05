@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Network, LayoutGrid, ArrowRight } from "lucide-react";
 import type { TeamMember } from "@/db/schema";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Card } from "@astryxdesign/core/Card";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 
 type TeamNode = TeamMember & { children: TeamNode[] };
 
@@ -95,11 +97,8 @@ function TeamMemberCard({ member, compact = false }: { member: TeamMember; compa
   const hasSocials = Boolean(member.githubUrl || member.linkedinUrl || member.instagramUrl);
 
   return (
-    <article
-      className={`surface-card surface-card-interactive flex flex-col items-center rounded-3xl text-center ${
-        compact ? "w-56 p-5" : "h-full p-6"
-      }`}
-    >
+    <Card padding={compact ? 5 : 6} width={compact ? 224 : undefined} height={compact ? undefined : "100%"}>
+    <article className="flex flex-col items-center text-center">
       {/* Foto */}
       <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-line bg-subtle shadow-xs">
         {member.avatarUrl ? (
@@ -162,6 +161,7 @@ function TeamMemberCard({ member, compact = false }: { member: TeamMember; compa
         </div>
       )}
     </article>
+    </Card>
   );
 }
 
@@ -212,34 +212,17 @@ export function TeamStructureSection({ members }: { members: TeamMember[] }) {
 
         {/* Centered View Switcher */}
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-xs">
-            <button
-              id="team-view-chart-btn"
-              type="button"
-              onClick={() => setViewMode("chart")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-                viewMode === "chart"
-                  ? "bg-brand-blue text-white"
-                  : "text-ink-secondary hover:text-ink"
-              }`}
-            >
-              <Network className="h-3.5 w-3.5" />
-              Bagan Struktur
-            </button>
-            <button
-              id="team-view-grid-btn"
-              type="button"
-              onClick={() => setViewMode("grid")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-                viewMode === "grid"
-                  ? "bg-brand-blue text-white"
-                  : "text-ink-secondary hover:text-ink"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Daftar Tim
-            </button>
-          </div>
+          <ToggleButtonGroup
+            label="Tampilan tim"
+            type="single"
+            value={viewMode}
+            onChange={(v) => {
+              if (v === "chart" || v === "grid") setViewMode(v);
+            }}
+          >
+            <ToggleButton id="team-view-chart-btn" value="chart" label="Bagan Struktur" icon={<Network className="h-3.5 w-3.5" />} />
+            <ToggleButton id="team-view-grid-btn" value="grid" label="Daftar Tim" icon={<LayoutGrid className="h-3.5 w-3.5" />} />
+          </ToggleButtonGroup>
         </div>
 
         <div className="mt-12">
@@ -280,7 +263,7 @@ export function TeamStructureSection({ members }: { members: TeamMember[] }) {
         <div className="mt-12 flex justify-center">
           <Link
             href="/join"
-            className="surface-card surface-card-interactive inline-flex flex-wrap items-center justify-center gap-3 rounded-full px-6 py-3 text-xs font-semibold text-ink-secondary sm:text-sm"
+            className="inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-line bg-surface px-6 py-3 text-xs font-semibold text-ink-secondary shadow-sm transition-colors hover:border-brand-blue sm:text-sm"
           >
             <span>Tertarik ikut ngoding &amp; gabung jadi Worker KodeLokal?</span>
             <span className="inline-flex items-center gap-1 font-bold text-brand-orange">

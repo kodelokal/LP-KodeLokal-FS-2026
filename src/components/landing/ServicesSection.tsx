@@ -14,6 +14,7 @@ import {
   Check,
 } from "lucide-react";
 import type { Service } from "@/db/schema";
+import { Card } from "@astryxdesign/core/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StaggerGrid, StaggerCard } from "@/components/ui/MotionPrimitives";
 
@@ -48,7 +49,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
             const isOrange = idx === 1 || service.accentColor === "orange";
             return (
               <StaggerCard key={service.id}>
-                <article className="surface-card surface-card-interactive flex h-full flex-col overflow-hidden rounded-3xl p-5 sm:p-6">
+                <Card padding={6} height="100%"><article className="flex h-full flex-col">
                   {/* Visual UI Illustration Box on Top */}
                   <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl border border-line bg-elevated/90 p-5 sm:h-54">
                     {idx === 0 ? (
@@ -158,7 +159,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                       </Link>
                     </div>
                   </div>
-                </article>
+                </article></Card>
               </StaggerCard>
             );
           })}
@@ -176,7 +177,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
               const isOrange = service.accentColor === "orange";
               return (
                 <StaggerCard key={service.id}>
-                  <article className="surface-card surface-card-interactive flex h-full flex-col justify-between rounded-3xl p-6">
+                  <Card padding={6} height="100%"><article className="flex h-full flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <span
@@ -207,7 +208,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                         Tanya Mimin →
                       </Link>
                     </div>
-                  </article>
+                  </article></Card>
                 </StaggerCard>
               );
             })}

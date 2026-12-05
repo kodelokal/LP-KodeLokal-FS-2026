@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@astryxdesign/core/Button";
 import { ArrowRight, Compass, Code2, Database, Layers, Globe, Cpu } from "lucide-react";
 import type { SiteSettings } from "@/db/schema";
 
@@ -214,21 +215,22 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
             transition={{ duration: 0.44, delay: 0.18 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
-            <Link
-              href="/#kontak"
+            <Button
               id="hero-primary-cta"
-              className="btn-primary rounded-full px-6 py-3 text-sm sm:text-base"
-            >
-              {settings.heroCtaPrimary}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/#portofolio"
+              href="/#kontak"
+              label={settings.heroCtaPrimary}
+              variant="primary"
+              size="lg"
+              elevation="low"
+              endContent={<ArrowRight className="h-4 w-4" />}
+            />
+            <Button
               id="hero-secondary-cta"
-              className="btn-secondary rounded-full px-6 py-3 text-sm sm:text-base"
-            >
-              {settings.heroCtaSecondary}
-            </Link>
+              href="/#portofolio"
+              label={settings.heroCtaSecondary}
+              variant="secondary"
+              size="lg"
+            />
           </motion.div>
 
           {/* Centered Circular Tech Stack Badges (Signature bilcode.id detail) */}
@@ -244,7 +246,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
                 <div
                   key={item.label}
                   title={item.label}
-                  className="surface-card flex h-11 w-11 items-center justify-center rounded-full"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface shadow-sm"
                 >
                   <Icon className={`h-5 w-5 ${item.color}`} />
                 </div>

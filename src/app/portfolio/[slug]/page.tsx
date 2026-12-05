@@ -11,6 +11,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
+import { Button } from "@astryxdesign/core/Button";
 
 export const dynamic = "force-dynamic";
 
@@ -221,10 +222,13 @@ export default async function PortfolioDetailPage({
 
               {/* CTA */}
               <div className="mt-7 flex flex-col gap-2.5">
-                <Link href="/#kontak" className="btn-primary w-full rounded-full text-sm">
-                  Mau Bikin Kayak Gini? Chat Mimin
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                <Button
+                  href="/#kontak"
+                  label="Mau Bikin Kayak Gini? Chat Mimin"
+                  variant="primary"
+                  width="100%"
+                  endContent={<ArrowUpRight className="h-4 w-4" />}
+                />
               </div>
             </aside>
 
@@ -233,7 +237,7 @@ export default async function PortfolioDetailPage({
               {allImages.map((imgUrl, idx) => (
                 <figure
                   key={`${imgUrl}-${idx}`}
-                  className="surface-card overflow-hidden rounded-3xl bg-elevated"
+                  className="overflow-hidden rounded-3xl border border-line bg-elevated shadow-sm"
                 >
                   <div className="relative aspect-[4/3] w-full sm:aspect-[16/11]">
                     <Image
@@ -277,7 +281,7 @@ export default async function PortfolioDetailPage({
                     href={`/portfolio/${rel.slug}`}
                     className="group flex flex-col"
                   >
-                    <div className="surface-card relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-elevated">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line bg-elevated shadow-sm">
                       <Image
                         src={rel.imageUrl}
                         alt={rel.title}
