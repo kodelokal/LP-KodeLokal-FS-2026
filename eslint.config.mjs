@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    // Dibuat ulang oleh `astryx theme build`, yang selalu menulis triple-slash reference.
+    files: ["src/themes/**/*.d.ts"],
+    rules: { "@typescript-eslint/triple-slash-reference": "off" },
+  },
 ]);
 
 export default eslintConfig;

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, tipe, dan build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Nilai palsu: build butuh DATABASE_URL terisi, tetapi tidak membuka koneksi.
+      # Jangan ganti dengan database produksi. Domain .invalid tidak pernah bisa dihubungi.
+      DATABASE_URL: postgresql://ci:ci@db.invalid/ci
+      AUTH_SECRET: ci-only-not-a-real-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3001
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Pemeriksaan tipe
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
