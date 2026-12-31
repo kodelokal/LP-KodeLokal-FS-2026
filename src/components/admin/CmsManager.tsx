@@ -79,15 +79,7 @@ export function CmsManager({
   // Unified Delete confirm modal
   const [deleteTarget, setDeleteTarget] = React.useState<DeleteTarget | null>(null);
 
-  const stats =
-    settings.stats && settings.stats.length >= 4
-      ? settings.stats
-      : [
-          { value: "25+", label: "Project udah live" },
-          { value: "18+", label: "Klien & partner hepi" },
-          { value: "99%", label: "Puas & repeat order" },
-          { value: "100%", label: "Progres transparan" },
-        ];
+  const stats = settings.stats ?? [];
 
   async function handleSaveSettings(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -112,7 +112,7 @@ export function ProjectTrackerClient({
             isLabelHidden
             value={code}
             onChange={(v) => setCode(v)}
-            placeholder="Masukkan kode, mis. KL-2026-001"
+            placeholder="Masukkan kode, mis. KL-2026-XXXX"
             startIcon={<Search className="h-4 w-4" />}
             autoCapitalize="characters"
             enterKeyHint="search"
@@ -128,14 +128,6 @@ export function ProjectTrackerClient({
           icon={<Search className="h-4 w-4" />}
         />
       </form>
-
-      {/* Demo quick codes */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted">
-        <span>Coba kode demo:</span>
-        {["KL-2026-001", "KL-2026-002"].map((demo) => (
-          <Button key={demo} label={demo} size="sm" variant="secondary" className="font-mono" onClick={() => lookup(demo)} />
-        ))}
-      </div>
 
       {/* Error State */}
       {error && (

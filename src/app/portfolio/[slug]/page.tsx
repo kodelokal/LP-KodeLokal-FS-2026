@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { db } from "@/db";
 import { portfolios } from "@/db/schema";
 import { getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
+import { isSamplePortfolio, isSelfPortfolioLink } from "@/lib/sample-content";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { Button } from "@astryxdesign/core/Button";
@@ -27,7 +28,7 @@ export async function generateMetadata({
     .where(and(eq(portfolios.slug, slug), eq(portfolios.isPublished, true)))
     .limit(1);
 
-  if (!item) return { title: "Portofolio Tidak Ditemukan" };
+  if (!item || isSamplePortfolio(item)) return { title: "Portofolio Tidak Ditemukan" };
 
   return {
     title: `${item.title} — Portofolio`,
@@ -82,14 +83,9 @@ export default async function PortfolioDetailPage({
     getCurrentUser(),
   ]);
 
-  if (!item) notFound();
+  if (!item || isSamplePortfolio(item)) notFound();
 
-  const related = await db
-    .select()
-    .from(portfolios)
-    .where(and(eq(portfolios.isPublished, true), ne(portfolios.id, item.id)))
-    .orderBy(asc(portfolios.sortOrder), desc(portfolios.projectYear))
-    .limit(3);
+  const related = landing.portfolios.filter((p) => p.id !== item.id).slice(0, 3);
 
   const allImages = [
     item.imageUrl,
@@ -180,7 +176,7 @@ export default async function PortfolioDetailPage({
                   <dt className="text-xs font-medium text-ink-muted">Tahun</dt>
                   <dd className="text-right font-mono font-bold text-ink">{item.projectYear}</dd>
                 </div>
-                {item.liveUrl && (
+                {item.liveUrl && !isSelfPortfolioLink(item.liveUrl) && (
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-xs font-medium text-ink-muted">Live Preview</dt>
                     <dd className="text-right">

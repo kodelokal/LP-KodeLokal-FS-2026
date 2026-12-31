@@ -49,7 +49,7 @@ const WORKFLOW_STEPS = [
     description:
       "Pengerjaan jalan per milestone menggunakan Next.js & PostgreSQL. Kamu dikasih kode tracking khusus buat mantau persentase progres dan klik preview staging kapan aja.",
     bullets: [
-      "Kode tracking pribadi (contoh: KL-2026-001)",
+      "Kode tracking pribadi buat tiap project",
       "Update progres milestone otomatis di halaman /track",
       "Preview staging bisa langsung dites dari HP",
     ],
@@ -189,14 +189,11 @@ export function WorkflowSection() {
             <div className="flex items-center gap-3 text-sm text-ink-secondary">
               <Compass className="h-5 w-5 shrink-0 text-brand-blue" />
               <span>
-                Udah punya kode project? Cek langsung pakai kode demo{" "}
-                <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs font-bold text-brand-orange">
-                  KL-2026-001
-                </code>
+                Udah punya kode project dari mimin? Cek progresnya kapan aja di sini.
               </span>
             </div>
             <Button
-              href="/track?code=KL-2026-001"
+              href="/track"
               label="Buka Lacak Project"
               variant="brand-blue"
               size="sm"
