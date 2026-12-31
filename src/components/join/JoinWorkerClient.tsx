@@ -73,8 +73,8 @@ const OPEN_SPECIALTIES = [
 const WORKER_STEPS = [
   {
     num: "01",
-    title: "Daftar & Bikin Password",
-    desc: "Isi profil, spesialisasi, link GitHub/portofolio, sekaligus tentuin password akun kamu di formulir bawah.",
+    title: "Isi Formulir",
+    desc: "Isi profil, spesialisasi, dan link GitHub/portofolio di formulir bawah. Nggak perlu bikin password di sini.",
   },
   {
     num: "02",
@@ -83,8 +83,8 @@ const WORKER_STEPS = [
   },
   {
     num: "03",
-    title: "Akun Worker Langsung Aktif",
-    desc: "Begitu disetujui, akun Worker kamu aktif otomatis — tinggal masuk lewat KodeLokal SSO.",
+    title: "Masuk Lewat KodeLokal SSO",
+    desc: "Begitu disetujui, masuk lewat KodeLokal SSO pakai email yang sama. Belum punya akun SSO? Bisa langsung bikin di sana.",
   },
   {
     num: "04",
@@ -108,7 +108,6 @@ export function JoinWorkerClient() {
     name: "",
     email: "",
     phone: "",
-    password: "",
     specialty: "Full-Stack Developer",
     experienceLevel: "Mid-Level (1–3 thn)",
     skills: "",
@@ -135,10 +134,6 @@ export function JoinWorkerClient() {
     // Astryx inputs set aria-required, not native `required`/`minLength`: check here.
     if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.skills.trim() || !form.bio.trim()) {
       setError("Lengkapi dulu semua isian yang wajib ya.");
-      return;
-    }
-    if (form.password.length < 8) {
-      setError("Password minimal 8 karakter.");
       return;
     }
     setSubmitting(true);
@@ -349,7 +344,7 @@ export function JoinWorkerClient() {
             titlePrefix="Formulir Pendaftaran"
             titleHighlight="Worker Baru"
             highlightColor="blue"
-            subtitle="Isi data diri dan portofoliomu. Password yang kamu buat di sini akan langsung aktif untuk login begitu lamaran disetujui tim."
+            subtitle="Isi data diri dan portofoliomu. Kalau disetujui, kamu masuk ke Worker Hub lewat KodeLokal SSO dengan email yang kamu isi di sini."
           />
 
           <div className="mt-10"><Card padding={6}>
@@ -414,26 +409,16 @@ export function JoinWorkerClient() {
                   />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div>
                   <TextInput
                     id="wrk-email"
-                    label="Email (untuk login Worker Hub nanti)"
+                    label="Email (dipakai untuk masuk lewat KodeLokal SSO)"
                     type="email"
                     isRequired
                     autoComplete="email"
                     placeholder="kamu@email.com"
                     value={form.email}
                     onChange={(v) => setForm({ ...form, email: v })}
-                  />
-                  <TextInput
-                    id="wrk-pass"
-                    label="Buat Password Akun (min. 8 karakter)"
-                    type="password"
-                    isRequired
-                    autoComplete="new-password"
-                    placeholder="Minimal 8 karakter"
-                    value={form.password}
-                    onChange={(v) => setForm({ ...form, password: v })}
                   />
                 </div>
 
@@ -594,7 +579,16 @@ export function JoinWorkerClient() {
 
               {lookupResult.status === "APPROVED" && (
                 <div className="mt-5 border-t border-line pt-4">
-                  <Button href="/api/auth/login" as="a" label="Masuk ke Ruang Kerja Worker via SSO" variant="primary" size="sm" icon={<LogIn className="h-4 w-4" />} />
+                  <p className="text-sm font-bold text-ink">Cara masuk ke Worker Hub</p>
+                  <ol className="mt-2 mb-4 list-decimal space-y-1 pl-5 text-sm text-ink-secondary">
+                    <li>Klik tombol di bawah untuk membuka KodeLokal SSO.</li>
+                    <li>
+                      Belum punya akun SSO? Pilih <strong>Daftar sekarang</strong>. Sudah punya? Langsung masuk.
+                    </li>
+                    <li>Pakai email yang sama persis dengan email pendaftaranmu, termasuk kalau lewat Google atau GitHub.</li>
+                    <li>Pastikan email akun SSO kamu sudah diverifikasi.</li>
+                  </ol>
+                  <Button href="/api/auth/login?next=/admin/workers" as="a" label="Masuk ke Ruang Kerja Worker via SSO" variant="primary" size="sm" icon={<LogIn className="h-4 w-4" />} />
                 </div>
               )}
             </motion.div>

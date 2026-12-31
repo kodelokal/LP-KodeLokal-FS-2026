@@ -248,9 +248,9 @@ export const APPLICATION_STATUS_META: Record<
     desc: "Mimin tertarik! Tim KodeLokal bakal menghubungi kamu via WhatsApp untuk sesi kenalan singkat.",
   },
   APPROVED: {
-    label: "Diterima · Akun Aktif",
+    label: "Diterima · Akses Worker Aktif",
     badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
-    desc: "Selamat bergabung! Akun Worker kamu sudah aktif dan bisa langsung login ke Worker Hub.",
+    desc: "Selamat bergabung! Akses Worker kamu sudah aktif. Ikuti langkah masuk di bawah ini.",
   },
   REJECTED: {
     label: "Belum Cocok Saat Ini",

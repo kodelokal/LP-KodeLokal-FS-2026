@@ -456,6 +456,21 @@ export function mapAppRoleToUserRole(appRole: KodeLokalAppRole): UserRole {
   }
 }
 
+/**
+ * Role final di aplikasi ini. `app_role` dari SSO tetap jadi acuan utama. Pengecualian:
+ * akun SSO tanpa role khusus ("member") yang emailnya terverifikasi dan sudah disetujui
+ * sebagai Worker di database kita mendapat akses Worker.
+ */
+export function resolveUserRole(
+  claims: Pick<KodeLokalUserClaims, "app_role" | "email_verified">,
+  dbRole: UserRole | null | undefined
+): UserRole {
+  if (claims.app_role === "member" && claims.email_verified && dbRole === "WORKER") {
+    return "WORKER";
+  }
+  return mapAppRoleToUserRole(claims.app_role);
+}
+
 export async function fetchUserInfo(
   accessToken: string,
   userinfoEndpoint: string,
@@ -517,7 +532,7 @@ export async function fetchUserInfo(
     sub,
     name,
     email,
-    email_verified: Boolean(info.email_verified),
+    email_verified: info.email_verified === true || info.email_verified === "true",
     picture,
     global_role,
     app_role,
