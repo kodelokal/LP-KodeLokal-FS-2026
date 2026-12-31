@@ -84,7 +84,7 @@ const WORKER_STEPS = [
   {
     num: "03",
     title: "Masuk Lewat KodeLokal SSO",
-    desc: "Begitu disetujui, masuk lewat KodeLokal SSO pakai email yang sama dengan yang kamu daftarkan.",
+    desc: "Begitu disetujui, masuk lewat KodeLokal SSO pakai email yang sama. Belum punya akun SSO? Bisa langsung bikin di sana.",
   },
   {
     num: "04",
@@ -582,7 +582,10 @@ export function JoinWorkerClient() {
                   <p className="text-sm font-bold text-ink">Cara masuk ke Worker Hub</p>
                   <ol className="mt-2 mb-4 list-decimal space-y-1 pl-5 text-sm text-ink-secondary">
                     <li>Klik tombol di bawah untuk membuka KodeLokal SSO.</li>
-                    <li>Masuk dengan email yang sama persis dengan email pendaftaranmu.</li>
+                    <li>
+                      Belum punya akun SSO? Pilih <strong>Daftar sekarang</strong>. Sudah punya? Langsung masuk.
+                    </li>
+                    <li>Pakai email yang sama persis dengan email pendaftaranmu, termasuk kalau lewat Google atau GitHub.</li>
                     <li>Pastikan email akun SSO kamu sudah diverifikasi.</li>
                   </ol>
                   <Button href="/api/auth/login?next=/admin/workers" as="a" label="Masuk ke Ruang Kerja Worker via SSO" variant="primary" size="sm" icon={<LogIn className="h-4 w-4" />} />
