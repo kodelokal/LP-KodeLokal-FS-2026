@@ -56,8 +56,8 @@ async function seed() {
       aboutTitle: "Satu Squad Solid buat Solusi Digital Kamu",
       aboutDescription:
         "Kami bikin website dan aplikasi yang tampilannya kece, kodenya rapi, dan progresnya transparan — biar kamu bisa fokus gedein bisnis tanpa pusing urusan teknis.",
-      whatsappNumber: "" /* isi nomor asli lewat /admin/cms */,
-      contactEmail: "halo@kodelokal.store",
+      whatsappNumber: "6285190852250",
+      contactEmail: "halo.kodelokal@gmail.com",
       officeAddress: "Indonesia — Remote-First Digital Studio",
       socialLinks: {
         instagram: "https://instagram.com/kodelokal.store",

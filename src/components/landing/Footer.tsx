@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Compass, ShieldCheck, UserPlus, MessageCircle } from "lucide-react";
 import type { SiteSettings } from "@/db/schema";
-import { getWhatsappDigits } from "@/lib/sample-content";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 function InstagramIcon({ className }: { className?: string }) {
@@ -35,13 +34,6 @@ function LinkedinIcon({ className }: { className?: string }) {
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const socials = settings.socialLinks ?? {};
-  const waDigits = getWhatsappDigits(settings.whatsappNumber);
-  // Selama nomor WhatsApp asli belum diisi, tombol mengarah ke formulir kontak.
-  const chatHref = waDigits
-    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
-        "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
-      )}`
-    : "/#kontak";
 
   return (
     <footer className="border-t border-line bg-surface pt-14 pb-10">
@@ -163,10 +155,12 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
       {/* Floating WhatsApp Chat Mimin Pill (green from pre-Astryx design: emerald-500 #00bc7d) */}
       <a
-        href={chatHref}
-        target={waDigits ? "_blank" : undefined}
-        rel={waDigits ? "noopener noreferrer" : undefined}
-        aria-label={waDigits ? "Chat Mimin KodeLokal lewat WhatsApp" : "Kirim pesan ke Mimin KodeLokal"}
+        href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
+          "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website nih."
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat Mimin KodeLokal lewat WhatsApp"
         className="fixed right-4 bottom-4 z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#00bc7d] text-xs font-bold text-[#102a43] shadow-lg transition-transform hover:scale-105 hover:bg-[#009966] hover:text-[#081827] sm:right-5 sm:bottom-5 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
       >
         <MessageCircle className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />

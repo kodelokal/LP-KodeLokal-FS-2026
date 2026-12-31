@@ -10,7 +10,6 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { themes, defaultThemeSlug } from "@/astryx-themes";
 import type { SiteSettings, Service } from "@/db/schema";
-import { getWhatsappDigits } from "@/lib/sample-content";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import { MascotPose } from "@/components/ui/MascotPose";
 
@@ -87,8 +86,7 @@ export function ContactSection({
     }
   }
 
-  const waDigits = getWhatsappDigits(settings.whatsappNumber);
-  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+  const waHref = `https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
     "Halo mimin KodeLokal! Aku mau tanya-tanya soal bikin website / aplikasi nih."
   )}`;
 
@@ -128,7 +126,6 @@ export function ContactSection({
                   <Mail className="h-4 w-4" />
                   {settings.contactEmail}
                 </a>
-                {waDigits && (
                 <a
                   href={waHref}
                   target="_blank"
@@ -136,9 +133,8 @@ export function ContactSection({
                   className="inline-flex items-center gap-2 font-semibold text-orange-300 hover:text-white"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  +{waDigits}
+                  +{settings.whatsappNumber}
                 </a>
-                )}
               </div>
             </div>
           </FadeIn>

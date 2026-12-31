@@ -1,7 +1,6 @@
 import { getLandingPageData } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
-import { getWhatsappDigits } from "@/lib/sample-content";
 import { Navbar } from "@/components/landing/Navbar";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { ServicesSection } from "@/components/landing/ServicesSection";
@@ -17,11 +16,6 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [data, currentUser] = await Promise.all([getLandingPageData(), getCurrentUser()]);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://kodelokal.store";
-
-  const whatsappDigits = getWhatsappDigits(data.settings.whatsappNumber);
-
-  // Dikirim ke browser: jangan ikutkan nomor contoh dan statistik yang tidak ditampilkan.
-  const publicSettings = { ...data.settings, whatsappNumber: whatsappDigits ?? "", stats: [] };
 
   const sameAs = [
     data.settings.socialLinks?.instagram,
@@ -42,7 +36,7 @@ export default async function HomePage() {
         image: `${siteUrl}/brand/og-kodelokal.png`,
         description: data.settings.heroSubtitle,
         email: data.settings.contactEmail,
-        ...(whatsappDigits ? { telephone: `+${whatsappDigits}` } : {}),
+        telephone: `+${data.settings.whatsappNumber.replace(/\D/g, "")}`,
         areaServed: "ID",
         sameAs,
       },
@@ -84,15 +78,15 @@ export default async function HomePage() {
         canAccessAdmin={hasPermission(currentUser?.role, "admin:access")}
       />
       <main className="flex-1">
-        <HeroSection settings={publicSettings} />
+        <HeroSection settings={data.settings} />
         <ServicesSection services={data.services} />
         <WorkflowSection />
         <PortfolioSection portfolios={data.portfolios} />
         <TeamStructureSection members={data.teamMembers} />
         <TestimonialsFaqSection testimonials={data.testimonials} faqs={data.faqs} />
-        <ContactSection settings={publicSettings} services={data.services} />
+        <ContactSection settings={data.settings} services={data.services} />
       </main>
-      <Footer settings={publicSettings} />
+      <Footer settings={data.settings} />
     </div>
   );
 }

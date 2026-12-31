@@ -62,7 +62,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
           }}
           className="absolute top-32 -left-2 hidden w-56 -rotate-3 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-xl xl:left-0 lg:block"
         >
-          <Link href="/#layanan" className="block overflow-hidden rounded-xl">
+          <Link href="/#portofolio" className="block overflow-hidden rounded-xl">
             <Image
               src="/portfolio/showcase-devices.jpg"
               alt="Ilustrasi tampilan toko online"
@@ -148,7 +148,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
           }}
           className="absolute top-38 -right-2 hidden w-56 rotate-3 overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-xl xl:right-0 lg:block"
         >
-          <Link href="/#layanan" className="block overflow-hidden rounded-xl">
+          <Link href="/#portofolio" className="block overflow-hidden rounded-xl">
             <Image
               src="/portfolio/showcase-tablet.jpg"
               alt="Ilustrasi tampilan dashboard"

@@ -12,8 +12,6 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { Card } from "@astryxdesign/core/Card";
 
 export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
-  const isEmpty = portfolios.length === 0;
-
   const categories = React.useMemo(() => {
     const unique = Array.from(new Set(portfolios.map((p) => p.category)));
     return ["Semua", ...unique];
@@ -31,18 +29,13 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           watermark="PORTOFOLIO"
-          titlePrefix={isEmpty ? "Studi Kasus" : "Karya yang Udah"}
-          titleHighlight={isEmpty ? "Lagi Disiapin" : "Mimin Beresin"}
+          titlePrefix="Karya yang Udah"
+          titleHighlight="Mimin Beresin"
           highlightColor="blue"
-          subtitle={
-            isEmpty
-              ? "Sambil nunggu, ceritain dulu kebutuhan project kamu ke mimin ya."
-              : "Biar nggak dikira omon-omon doang, klik aja salah satu project di bawah buat lihat halaman studi kasus dan galeri tampilannya secara penuh."
-          }
+          subtitle="Biar nggak dikira omon-omon doang, klik aja salah satu project di bawah buat lihat halaman studi kasus dan galeri tampilannya secara penuh."
         />
 
         {/* Centered Category Tabs */}
-        {!isEmpty && (
         <div className="mt-9 flex justify-center">
           <TabList value={activeCategory} onChange={setActiveCategory} aria-label="Filter kategori portofolio">
             {categories.map((cat) => (
@@ -50,7 +43,6 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
             ))}
           </TabList>
         </div>
-        )}
 
         {/* Clean 3-Column Portfolio Grid (linking directly to /portfolio/[slug]) */}
         <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,9 +100,7 @@ export function PortfolioSection({ portfolios }: { portfolios: Portfolio[] }) {
               <div className="flex flex-col items-center text-center">
                 <MascotPose pose="confused" size={110} float={false} />
                 <p className="mt-4 text-sm font-medium text-ink-secondary">
-                  {isEmpty
-                    ? "Belum ada studi kasus yang ditampilkan."
-                    : "Belum ada karya di kategori ini, coba pilih kategori lain ya!"}
+                  Belum ada karya di kategori ini, coba pilih kategori lain ya!
                 </p>
               </div>
             </Card>

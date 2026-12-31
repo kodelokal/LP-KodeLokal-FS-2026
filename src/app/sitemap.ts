@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { portfolios } from "@/db/schema";
-import { isSamplePortfolio } from "@/lib/sample-content";
 
 export const dynamic = "force-dynamic";
 
@@ -32,14 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const publishedPortfolios = await db
-      .select({ slug: portfolios.slug, clientName: portfolios.clientName, updatedAt: portfolios.updatedAt })
+      .select({ slug: portfolios.slug, updatedAt: portfolios.updatedAt })
       .from(portfolios)
       .where(eq(portfolios.isPublished, true))
       .orderBy(desc(portfolios.updatedAt));
 
-    const portfolioRoutes: MetadataRoute.Sitemap = publishedPortfolios
-      .filter((p) => !isSamplePortfolio(p))
-      .map((p) => ({
+    const portfolioRoutes: MetadataRoute.Sitemap = publishedPortfolios.map((p) => ({
       url: `${baseUrl}/portfolio/${p.slug}`,
       lastModified: p.updatedAt ?? new Date(),
       changeFrequency: "monthly",

@@ -11,7 +11,6 @@ import {
   projectMilestones,
   type SiteSettings,
 } from "@/db/schema";
-import { isSamplePortfolio, isSampleProject, isSampleTestimonial } from "@/lib/sample-content";
 
 const FALLBACK_SETTINGS: SiteSettings = {
   id: 1,
@@ -25,8 +24,8 @@ const FALLBACK_SETTINGS: SiteSettings = {
   aboutTitle: "Satu Tim Solid untuk Solusi Digital End-to-End",
   aboutDescription:
     "Kami menggabungkan desain antarmuka modern, arsitektur kode bersih, dan alur kerja transparan.",
-  whatsappNumber: "",
-  contactEmail: "halo@kodelokal.store",
+  whatsappNumber: "6285190852250",
+  contactEmail: "halo.kodelokal@gmail.com",
   officeAddress: "Indonesia — Remote-First Digital Studio",
   socialLinks: {},
   stats: [],
@@ -67,9 +66,9 @@ export async function getLandingPageData() {
   return {
     settings: settingsRows[0] ?? FALLBACK_SETTINGS,
     services: serviceRows,
-    portfolios: portfolioRows.filter((p) => !isSamplePortfolio(p)),
+    portfolios: portfolioRows,
     teamMembers: teamRows,
-    testimonials: testimonialRows.filter((t) => !isSampleTestimonial(t)),
+    testimonials: testimonialRows,
     faqs: faqRows,
   };
 }
@@ -84,7 +83,7 @@ export async function getPublicProjectByCode(rawCode: string) {
     .where(eq(clientProjects.trackingCode, normalized))
     .limit(1);
 
-  if (!project || !project.isPublicTracking || isSampleProject(project)) return null;
+  if (!project || !project.isPublicTracking) return null;
 
   const milestones = await db
     .select()
