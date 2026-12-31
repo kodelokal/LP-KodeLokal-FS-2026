@@ -24,16 +24,11 @@ const FALLBACK_SETTINGS: SiteSettings = {
   aboutTitle: "Satu Tim Solid untuk Solusi Digital End-to-End",
   aboutDescription:
     "Kami menggabungkan desain antarmuka modern, arsitektur kode bersih, dan alur kerja transparan.",
-  whatsappNumber: "6281234567890",
-  contactEmail: "halo@kodelokal.store",
+  whatsappNumber: "6285190852250",
+  contactEmail: "halo.kodelokal@gmail.com",
   officeAddress: "Indonesia — Remote-First Digital Studio",
   socialLinks: {},
-  stats: [
-    { label: "Project Terselesaikan", value: "25+" },
-    { label: "Klien & Mitra Aktif", value: "18+" },
-    { label: "Kepuasan Klien", value: "99%" },
-    { label: "Transparansi Progress", value: "100%" },
-  ],
+  stats: [],
   updatedAt: new Date(),
 };
 

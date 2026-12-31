@@ -13,7 +13,7 @@ Platform Full-Stack Landing Page, Content Management System (CMS), Portofolio, S
 ## Fitur Utama
 
 1. **Landing Page Dinamis (`/`)**: Hero beranimasi dengan maskot KodeLokal, Layanan, Hasil Portofolio berfilter kategori & modal studi kasus, Alur Kerja, Bagan Struktur Tim Pengembang (Org Chart & Grid), Testimoni, FAQ, dan Formulir Konsultasi Project.
-2. **Client Project Tracker Publik (`/track`)**: Klien dapat memantau progress dan milestone project secara real-time menggunakan kode tracking (mis. `KL-2026-001`).
+2. **Client Project Tracker Publik (`/track`)**: Klien dapat memantau progress dan milestone project secara real-time menggunakan kode tracking (mis. `KL-2026-XXXX`).
 3. **Portal Admin & CMS (`/admin`)**:
    - `/admin/projects` — CRUD Project Client, kode tracking otomatis, dan manajemen milestone.
    - `/admin/inquiries` — Inbox permintaan konsultasi dari Landing Page + konversi 1-klik jadi Project Client.

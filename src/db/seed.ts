@@ -3,19 +3,13 @@ loadEnv({ path: ".env.local" });
 loadEnv();
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
 import { db } from "./index";
 import {
   users,
   siteSettings,
   services,
-  portfolios,
   teamMembers,
-  testimonials,
   faqs,
-  clientProjects,
-  projectMilestones,
-  inquiries,
 } from "./schema";
 
 async function seed() {
@@ -47,12 +41,6 @@ async function seed() {
     ])
     .onConflictDoNothing({ target: users.email });
 
-  const [ceoUser] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, "ceo@kodelokal.store"))
-    .limit(1);
-
   // 2. Seed Site Settings (singleton id=1)
   await db
     .insert(siteSettings)
@@ -68,20 +56,15 @@ async function seed() {
       aboutTitle: "Satu Squad Solid buat Solusi Digital Kamu",
       aboutDescription:
         "Kami bikin website dan aplikasi yang tampilannya kece, kodenya rapi, dan progresnya transparan — biar kamu bisa fokus gedein bisnis tanpa pusing urusan teknis.",
-      whatsappNumber: "6281234567890",
-      contactEmail: "halo@kodelokal.store",
+      whatsappNumber: "6285190852250",
+      contactEmail: "halo.kodelokal@gmail.com",
       officeAddress: "Indonesia — Remote-First Digital Studio",
       socialLinks: {
         instagram: "https://instagram.com/kodelokal.store",
         github: "https://github.com/kodelokal",
         linkedin: "https://linkedin.com/company/kodelokal",
       },
-      stats: [
-        { label: "Project udah live", value: "25+" },
-        { label: "Klien & partner hepi", value: "18+" },
-        { label: "Puas & repeat order", value: "99%" },
-        { label: "Progres transparan", value: "100%" },
-      ],
+      stats: [],
     })
     .onConflictDoNothing({ target: siteSettings.id });
 
@@ -161,83 +144,7 @@ async function seed() {
     await db.insert(services).values(s).onConflictDoNothing({ target: services.slug });
   }
 
-  // 4. Seed Portfolios
-  const portfolioRows = [
-    {
-      slug: "kriya-marketplace-umkm",
-      title: "Kriya — E-Commerce & Panel Merchant UMKM",
-      clientName: "Kriya Nusantara Collective",
-      category: "E-Commerce",
-      summary:
-        "Platform toko online kerajinan lokal lengkap dengan dashboard manajemen pesanan merchant, katalog terkurasi, dan notifikasi pengiriman otomatis.",
-      description:
-        "Kriya membutuhkan transformasi dari pemesanan manual via chat menjadi ekosistem e-commerce yang elegan namun mudah dipakai pengrajin lokal. KodeLokal merancang storefront cepat berbasis Next.js beserta panel merchant untuk mengelola stok, status pengiriman, dan analitik penjualan harian.",
-      techStack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Midtrans"],
-      imageUrl: "/portfolio/kriya-commerce.jpg",
-      liveUrl: "https://kodelokal.store/#portofolio",
-      projectYear: 2026,
-      featured: true,
-      sortOrder: 1,
-      isPublished: true,
-    },
-    {
-      slug: "shopflow-pos-inventaris",
-      title: "ShopFlow — Cloud POS & Manajemen Inventaris",
-      clientName: "PT Ritel Maju Bersama",
-      category: "Sistem Informasi",
-      summary:
-        "Aplikasi manajemen gudang dan kasir multi-cabang dengan peringatan stok menipis, laporan performa mingguan, dan kontrol SKU terpusat.",
-      description:
-        "Untuk mengurangi selisih stok antar-cabang hingga 0%, kami membangun ShopFlow dengan sinkronisasi database cloud real-time, pelacakan mutasi SKU, dan grafik analitik penjualan mingguan yang langsung dapat dibaca pemilik usaha dari perangkat apa pun.",
-      techStack: ["Next.js 16", "Drizzle ORM", "Neon DB", "Tailwind CSS", "Recharts"],
-      imageUrl: "/portfolio/shopflow-pos.jpg",
-      liveUrl: "https://kodelokal.store/#portofolio",
-      projectYear: 2026,
-      featured: true,
-      sortOrder: 2,
-      isPublished: true,
-    },
-    {
-      slug: "nexaflow-corporate-logistics",
-      title: "NexaFlow — Portal Korporat Logistik & Fintech",
-      clientName: "NexaFlow Global Logistics",
-      category: "Landing Page",
-      summary:
-        "Website company profile berstandar korporasi dengan arsitektur informasi tajam, pemuatan super cepat, dan integrasi permintaan demo B2B.",
-      description:
-        "NexaFlow memerlukan wajah digital baru untuk meyakinkan mitra logistik enterprise. Kami menyusun struktur konten editorial yang rapi, hierarki tipografi tegas, dan alur konversi permintaan demo yang meningkatkan prospek B2B hingga 2,4x.",
-      techStack: ["Next.js", "Framer Motion", "Tailwind CSS", "Vercel Edge"],
-      imageUrl: "/portfolio/nexaflow-corp.jpg",
-      liveUrl: "https://kodelokal.store/#portofolio",
-      projectYear: 2025,
-      featured: true,
-      sortOrder: 3,
-      isPublished: true,
-    },
-    {
-      slug: "learnhub-edutech-lms",
-      title: "LearnHub — Platform Kursus Online & Pelacakan Belajar",
-      clientName: "Akademi Digital Indonesia",
-      category: "Web App",
-      summary:
-        "Learning Management System interaktif dengan progres modul real-time, katalog kelas terstruktur, kuis otomatis, dan sertifikat digital.",
-      description:
-        "LearnHub dibangun agar siswa menikmati pengalaman belajar yang ringan dan fokus. Dilengkapi dashboard progres per modul, timeline aktivitas terbaru, serta panel instruktur untuk mengelola kurikulum tanpa bantuan tim teknis.",
-      techStack: ["Next.js", "PostgreSQL", "TypeScript", "Tailwind CSS", "Cloudflare R2"],
-      imageUrl: "/portfolio/learnhub-lms.jpg",
-      liveUrl: "https://kodelokal.store/#portofolio",
-      projectYear: 2026,
-      featured: true,
-      sortOrder: 4,
-      isPublished: true,
-    },
-  ];
-
-  for (const p of portfolioRows) {
-    await db.insert(portfolios).values(p).onConflictDoNothing({ target: portfolios.slug });
-  }
-
-  // 5. Seed Team Structure (Struktur Tim Pengembang) - only if empty
+  // 4. Seed Team Structure (Struktur Tim Pengembang) - only if empty
   const existingTeam = await db.select().from(teamMembers).limit(1);
   if (existingTeam.length === 0) {
     const [ceo] = await db
@@ -339,44 +246,7 @@ async function seed() {
     ]);
   }
 
-  // 6. Seed Testimonials (if empty)
-  const existingTestimonials = await db.select().from(testimonials).limit(1);
-  if (existingTestimonials.length === 0) {
-    await db.insert(testimonials).values([
-      {
-        clientName: "Dewi Lestari",
-        clientRole: "Founder",
-        companyName: "Kriya Nusantara",
-        quote:
-          "Komunikasi tim KodeLokal super jelas. Fitur lacak progress project bikin kami selalu tenang karena tahu persis apa yang sedang dikerjakan tiap minggu.",
-        rating: 5,
-        isPublished: true,
-        sortOrder: 1,
-      },
-      {
-        clientName: "Budi Santoso",
-        clientRole: "Direktur Operasional",
-        companyName: "PT Ritel Maju Bersama",
-        quote:
-          "Sistem inventaris yang dibuat benar-benar memangkas waktu rekap stok harian kami. Tampilannya bersih, cepat, dan karyawan toko langsung paham cara pakainya.",
-        rating: 5,
-        isPublished: true,
-        sortOrder: 2,
-      },
-      {
-        clientName: "Raka Pratama",
-        clientRole: "Head of Growth",
-        companyName: "Akademi Digital Indonesia",
-        quote:
-          "Desainnya terasa premium dan tidak kaku. Setelah migrasi ke website baru buatan KodeLokal, rasio pendaftar kelas dari mobile naik signifikan.",
-        rating: 5,
-        isPublished: true,
-        sortOrder: 3,
-      },
-    ]);
-  }
-
-  // 7. Seed FAQs (if empty)
+  // 5. Seed FAQs (if empty)
   const existingFaqs = await db.select().from(faqs).limit(1);
   if (existingFaqs.length === 0) {
     await db.insert(faqs).values([
@@ -390,7 +260,7 @@ async function seed() {
       {
         question: "Bagaimana saya memantau perkembangan project yang sedang berjalan?",
         answer:
-          "Setiap klien mendapatkan Kode Tracking unik (misalnya KL-2026-001) yang dapat dimasukkan kapan saja di halaman Lacak Project (/track) untuk melihat persentase progress, tahapan milestone, dan link preview staging secara real-time.",
+          "Setiap klien mendapatkan Kode Tracking unik yang dapat dimasukkan kapan saja di halaman Lacak Project (/track) untuk melihat persentase progress, tahapan milestone, dan link preview staging secara real-time.",
         sortOrder: 2,
         isPublished: true,
       },
@@ -416,148 +286,6 @@ async function seed() {
         isPublished: true,
       },
     ]);
-  }
-
-  // 8. Seed Sample Client Projects + Milestones for immediate testing of /track & /admin/projects
-  const existingProj1 = await db
-    .select()
-    .from(clientProjects)
-    .where(eq(clientProjects.trackingCode, "KL-2026-001"))
-    .limit(1);
-
-  if (existingProj1.length === 0) {
-    const [proj1] = await db
-      .insert(clientProjects)
-      .values({
-        trackingCode: "KL-2026-001",
-        title: "Redesign Website & Portal Katalog Kopi Nusantara",
-        clientName: "Andi Wijaya",
-        clientEmail: "andi@kopinusantara.id",
-        clientCompany: "CV Kopi Nusantara Sejahtera",
-        clientPhone: "081299887766",
-        serviceCategory: "E-Commerce",
-        status: "IN_PROGRESS",
-        priority: "HIGH",
-        progress: 65,
-        budget: "Rp 12.500.000",
-        startDate: "2026-10-15",
-        dueDate: "2026-12-05",
-        stagingUrl: "https://kodelokal.store",
-        notes: "Fokus pada kecepatan mobile checkout dan integrasi katalog grosir B2B.",
-        leadPmId: ceoUser?.id ?? null,
-        isPublicTracking: true,
-      })
-      .returning();
-
-    await db.insert(projectMilestones).values([
-      {
-        projectId: proj1.id,
-        title: "Discovery, Wireframe & Arsitektur Database",
-        description: "Pemetaan alur belanja ritel & grosir serta struktur katalog produk.",
-        status: "DONE",
-        dueDate: "2026-10-22",
-        sortOrder: 1,
-        completedAt: new Date(),
-      },
-      {
-        projectId: proj1.id,
-        title: "Desain UI/UX High-Fidelity (Light & Dark)",
-        description: "Finalisasi sistem desain dan prototipe interaktif desktop & mobile.",
-        status: "DONE",
-        dueDate: "2026-11-01",
-        sortOrder: 2,
-        completedAt: new Date(),
-      },
-      {
-        projectId: proj1.id,
-        title: "Pengembangan Frontend, CMS & Keranjang Belanja",
-        description: "Implementasi Next.js 16, katalog dinamis, dan panel admin produk.",
-        status: "IN_PROGRESS",
-        dueDate: "2026-11-24",
-        sortOrder: 3,
-      },
-      {
-        projectId: proj1.id,
-        title: "QA Testing, Optimasi SEO & Deploy Produksi",
-        description: "Pengujian lintas perangkat, domain setup, dan serah terima panduan CMS.",
-        status: "TODO",
-        dueDate: "2026-12-05",
-        sortOrder: 4,
-      },
-    ]);
-  }
-
-  const existingProj2 = await db
-    .select()
-    .from(clientProjects)
-    .where(eq(clientProjects.trackingCode, "KL-2026-002"))
-    .limit(1);
-
-  if (existingProj2.length === 0) {
-    const [proj2] = await db
-      .insert(clientProjects)
-      .values({
-        trackingCode: "KL-2026-002",
-        title: "Company Profile & Booking System Klinik Sehat",
-        clientName: "dr. Nadia Putri",
-        clientEmail: "nadia@kliniksehat.co.id",
-        clientCompany: "Klinik Sehat Sentosa",
-        clientPhone: "081355667788",
-        serviceCategory: "Web App",
-        status: "REVIEW",
-        priority: "MEDIUM",
-        progress: 90,
-        budget: "Rp 8.000.000",
-        startDate: "2026-10-01",
-        dueDate: "2026-11-28",
-        stagingUrl: "https://kodelokal.store",
-        notes: "Tahap UAT jadwal dokter dan notifikasi WhatsApp otomatis.",
-        leadPmId: ceoUser?.id ?? null,
-        isPublicTracking: true,
-      })
-      .returning();
-
-    await db.insert(projectMilestones).values([
-      {
-        projectId: proj2.id,
-        title: "Riset Alur Pendaftaran Pasien & Desain UI",
-        status: "DONE",
-        dueDate: "2026-10-12",
-        sortOrder: 1,
-        completedAt: new Date(),
-      },
-      {
-        projectId: proj2.id,
-        title: "Implementasi Jadwal Dokter & Booking Online",
-        status: "DONE",
-        dueDate: "2026-11-05",
-        sortOrder: 2,
-        completedAt: new Date(),
-      },
-      {
-        projectId: proj2.id,
-        title: "Review Klien (UAT) & Penyesuaian Final",
-        status: "REVIEW",
-        dueDate: "2026-11-28",
-        sortOrder: 3,
-      },
-    ]);
-  }
-
-  // 9. Seed 1 Sample Inquiry (if empty)
-  const existingInq = await db.select().from(inquiries).limit(1);
-  if (existingInq.length === 0) {
-    await db.insert(inquiries).values({
-      name: "Dimas Saputra",
-      email: "dimas@suryalogistik.id",
-      phone: "081234009911",
-      company: "PT Surya Logistik Ekspres",
-      serviceInterest: "Landing Page & Company Profile",
-      budgetRange: "Rp 5 Jt – Rp 10 Jt",
-      message:
-        "Halo tim KodeLokal, kami berencana membangun ulang landing page perusahaan dan menambahkan form cek tarif pengiriman. Mohon info jadwal diskusi minggu ini.",
-      status: "NEW",
-    });
   }
 
   console.log("Seed completed successfully!");

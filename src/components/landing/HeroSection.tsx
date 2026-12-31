@@ -47,7 +47,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
             <span className="font-mono text-[10px] font-semibold text-sky-300">BUILD · LIVE</span>
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
           </div>
-          <p className="mt-2 text-xs font-bold text-white">25+ Project Udah Online</p>
+          <p className="mt-2 text-xs font-bold text-white">Website Siap Online</p>
           <p className="mt-0.5 text-[11px] text-slate-300">Fast load · SEO Ready · CMS</p>
         </motion.div>
 
@@ -65,7 +65,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
           <Link href="/#portofolio" className="block overflow-hidden rounded-xl">
             <Image
               src="/portfolio/showcase-devices.jpg"
-              alt="Preview karya e-commerce KodeLokal"
+              alt="Ilustrasi tampilan toko online"
               width={240}
               height={160}
               className="h-32 w-full object-cover transition-transform duration-300 hover:scale-105"
@@ -151,7 +151,7 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
           <Link href="/#portofolio" className="block overflow-hidden rounded-xl">
             <Image
               src="/portfolio/showcase-tablet.jpg"
-              alt="Preview sistem dashboard KodeLokal"
+              alt="Ilustrasi tampilan dashboard"
               width={240}
               height={160}
               className="h-32 w-full object-cover transition-transform duration-300 hover:scale-105"
@@ -171,9 +171,6 @@ export function HeroSection({ settings }: { settings: SiteSettings }) {
         >
           <div className="flex items-center justify-between text-[10px]">
             <span className="font-mono font-bold text-sky-300">KODELOKAL</span>
-            <span className="rounded bg-orange-500/20 px-1.5 py-0.5 font-mono text-orange-300">
-              99% Puas
-            </span>
           </div>
           <p className="mt-2 text-xs font-bold text-white">Anti Ghosting &amp; Rapi</p>
           <p className="mt-0.5 text-[11px] text-slate-300">Support garansi pasca live</p>

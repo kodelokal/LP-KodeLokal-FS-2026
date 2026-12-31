@@ -67,7 +67,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                               Mulai Sekarang
                             </span>
                             <span className="rounded-lg bg-subtle px-2 py-1 font-mono text-[10px] font-semibold text-brand-blue">
-                              99/100 SEO
+                              SEO Ready
                             </span>
                           </div>
                         </div>
