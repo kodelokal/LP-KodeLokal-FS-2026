@@ -16,7 +16,7 @@ import {
   type TaskStatus,
   type ApplicationStatus,
 } from "@/db/schema";
-import { hashPassword, requireAuth, requirePermission } from "@/lib/auth";
+import { createSsoPlaceholderHash, requireAuth, requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
 import type { ActionResult } from "./portfolio";
 
@@ -48,7 +48,6 @@ export async function onboardWorkerAction(formData: FormData): Promise<ActionRes
 
     const name = String(formData.get("name") || "").trim();
     const email = String(formData.get("email") || "").trim().toLowerCase();
-    const password = String(formData.get("password") || "").trim();
     const specialty = String(formData.get("specialty") || "Full-Stack Developer").trim();
     const skills = String(formData.get("skills") || "")
       .split(",")
@@ -62,8 +61,8 @@ export async function onboardWorkerAction(formData: FormData): Promise<ActionRes
     const portfolioUrl = String(formData.get("portfolioUrl") || "").trim() || null;
     const notes = String(formData.get("notes") || "").trim() || null;
 
-    if (!name || !email || password.length < 8) {
-      return { ok: false, message: "Nama, email, dan password minimal 8 karakter wajib diisi." };
+    if (!name || !email) {
+      return { ok: false, message: "Nama dan email wajib diisi." };
     }
 
     const existing = await db
@@ -75,13 +74,12 @@ export async function onboardWorkerAction(formData: FormData): Promise<ActionRes
       return { ok: false, message: "Email tersebut sudah terdaftar." };
     }
 
-    const passwordHash = await hashPassword(password);
     const [createdUser] = await db
       .insert(users)
       .values({
         name,
         email,
-        passwordHash,
+        passwordHash: createSsoPlaceholderHash(),
         role: "WORKER",
         title: specialty,
         isActive: true,
@@ -103,7 +101,7 @@ export async function onboardWorkerAction(formData: FormData): Promise<ActionRes
 
     revalidatePath("/admin/workers");
     revalidatePath("/admin/roles");
-    return { ok: true, message: `Worker "${name}" berhasil ditambahkan ke Worker Hub!` };
+    return { ok: true, message: `Worker "${name}" ditambahkan! Minta dia masuk lewat KodeLokal SSO dengan email ${email}.` };
   } catch (err) {
     return {
       ok: false,
@@ -550,7 +548,13 @@ export async function approveWorkerApplicationAction(
       workerUserId = existingUsers[0].id;
       await db
         .update(users)
-        .set({ isActive: true, title: app.specialty, updatedAt: new Date() })
+        .set({
+          isActive: true,
+          title: app.specialty,
+          // Akun CLIENT (pernah login SSO sebelum disetujui) naik jadi WORKER; role tim lain tetap.
+          role: existingUsers[0].role === "CLIENT" ? "WORKER" : existingUsers[0].role,
+          updatedAt: new Date(),
+        })
         .where(eq(users.id, workerUserId));
     } else {
       const [created] = await db
@@ -558,7 +562,7 @@ export async function approveWorkerApplicationAction(
         .values({
           name: app.name,
           email: app.email.toLowerCase(),
-          passwordHash: app.passwordHash,
+          passwordHash: createSsoPlaceholderHash(),
           role: "WORKER",
           title: app.specialty,
           isActive: true,
@@ -593,7 +597,7 @@ export async function approveWorkerApplicationAction(
       .update(workerApplications)
       .set({
         status: "APPROVED",
-        reviewNote: reviewNote?.trim() || "Selamat bergabung di squad Worker KodeLokal! Silakan login di /login menggunakan email & password pendaftaranmu.",
+        reviewNote: reviewNote?.trim() || "Selamat bergabung di squad Worker KodeLokal!",
         reviewedById: actor.id,
         createdUserId: workerUserId,
         reviewedAt: new Date(),
@@ -605,7 +609,7 @@ export async function approveWorkerApplicationAction(
     revalidatePath("/admin");
     return {
       ok: true,
-      message: `Selamat! Akun Worker "${app.name}" aktif & siap login di /login.`,
+      message: `"${app.name}" disetujui jadi Worker! Minta dia masuk lewat KodeLokal SSO dengan email ${app.email}.`,
     };
   } catch (err) {
     return {

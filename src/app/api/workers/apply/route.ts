@@ -3,13 +3,12 @@ import { z } from "zod";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { users, workerApplications } from "@/db/schema";
-import { hashPassword } from "@/lib/auth";
+import { createSsoPlaceholderHash } from "@/lib/auth";
 
 const applySchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120),
   email: z.string().trim().email("Format email tidak valid"),
   phone: z.string().trim().min(8, "Nomor WhatsApp minimal 8 digit").max(40),
-  password: z.string().min(8, "Password akun minimal 8 karakter").max(100),
   specialty: z.string().trim().min(2).max(100),
   experienceLevel: z.string().trim().min(2).max(80),
   skills: z.string().trim().min(2, "Isi minimal 1 keahlian / tech stack").max(500),
@@ -23,6 +22,9 @@ const applySchema = z.object({
     .min(20, "Ceritakan pengalaman / proyekmu minimal 20 karakter")
     .max(2000),
 });
+
+const LEGACY_APPROVAL_NOTE =
+  "Selamat bergabung di squad Worker KodeLokal! Silakan login di /login menggunakan email & password pendaftaranmu.";
 
 function generateApplicationCode(): string {
   const year = new Date().getFullYear();
@@ -51,16 +53,17 @@ export async function POST(request: Request) {
 
     const emailNormalized = parsed.data.email.toLowerCase();
 
-    // Prevent duplicate registration if already an active internal user
+    // Tim / Worker yang sudah punya akses tidak perlu daftar. Role CLIENT tetap boleh:
+    // baris itu otomatis dibuat saat seseorang mencoba login SSO sebelum mendaftar.
     const existingUser = await db
-      .select({ id: users.id })
+      .select({ role: users.role })
       .from(users)
       .where(eq(users.email, emailNormalized))
       .limit(1);
 
-    if (existingUser.length > 0) {
+    if (existingUser.length > 0 && existingUser[0].role !== "CLIENT") {
       return NextResponse.json(
-        { error: "Email ini sudah terdaftar di KodeLokal. Silakan langsung masuk di halaman /login." },
+        { error: "Email ini sudah terdaftar di KodeLokal. Silakan langsung masuk lewat KodeLokal SSO." },
         { status: 409 }
       );
     }
@@ -86,7 +89,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const passwordHash = await hashPassword(parsed.data.password);
     const skills = parsed.data.skills
       .split(",")
       .map((s) => s.trim())
@@ -101,7 +103,7 @@ export async function POST(request: Request) {
         name: parsed.data.name,
         email: emailNormalized,
         phone: parsed.data.phone,
-        passwordHash,
+        passwordHash: createSsoPlaceholderHash(),
         specialty: parsed.data.specialty,
         experienceLevel: parsed.data.experienceLevel,
         skills,
@@ -168,5 +170,9 @@ export async function GET(request: Request) {
     );
   }
 
-  return NextResponse.json({ application: rows[0] });
+  // Catatan bawaan versi lama menyuruh login pakai password, yang sudah tidak berlaku.
+  const [application] = rows;
+  if (application.reviewNote === LEGACY_APPROVAL_NOTE) application.reviewNote = null;
+
+  return NextResponse.json({ application });
 }

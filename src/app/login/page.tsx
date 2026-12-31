@@ -14,7 +14,7 @@ const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
   forbidden: {
     title: "Akses Portal Tim Ditolak",
     description:
-      "Akun KodeLokal SSO Anda berhasil masuk, namun role aplikasi Anda saat ini belum memiliki izin akses ke Dashboard Admin / Portal Tim.",
+      "Akun KodeLokal SSO Anda berhasil masuk, namun role aplikasi Anda saat ini belum memiliki izin akses ke Dashboard Admin / Portal Tim. Kalau kamu Worker yang sudah disetujui, pastikan email akun ini sama dengan email pendaftaranmu dan sudah diverifikasi.",
   },
   inactive: {
     title: "Akun Dinonaktifkan",

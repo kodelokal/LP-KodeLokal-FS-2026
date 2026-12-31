@@ -7,6 +7,7 @@ import { users, type User, type UserRole } from "@/db/schema";
 import { hasPermission, ROLE_META, type PermissionKey } from "@/lib/rbac";
 import {
   mapAppRoleToUserRole,
+  resolveUserRole,
   type KodeLokalAppProfile,
   type KodeLokalAppRole,
   type KodeLokalUserClaims,
@@ -111,6 +112,11 @@ export function getSecureCookieOptions(maxAge: number) {
   };
 }
 
+/** Mengisi kolom password_hash (NOT NULL) untuk akun yang hanya bisa masuk lewat SSO. */
+export function createSsoPlaceholderHash(): string {
+  return `sso:${crypto.randomBytes(24).toString("hex")}`;
+}
+
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
 }
@@ -150,11 +156,11 @@ export async function consumeOAuthTransactionCookie(): Promise<OAuthTransactionP
 // ============================================================================
 
 async function syncSsoUserWithDatabase(
-  claims: KodeLokalUserClaims,
-  mappedRole: UserRole
-): Promise<{ userId: string; isActive: boolean }> {
+  claims: KodeLokalUserClaims
+): Promise<{ userId: string; isActive: boolean; role: UserRole }> {
+  const mappedRole = mapAppRoleToUserRole(claims.app_role);
   if (!process.env.DATABASE_URL) {
-    return { userId: claims.sub, isActive: true };
+    return { userId: claims.sub, isActive: true, role: mappedRole };
   }
 
   try {
@@ -169,30 +175,32 @@ async function syncSsoUserWithDatabase(
 
     if (existingRows.length > 0) {
       const existing = existingRows[0];
+      const role = resolveUserRole(claims, existing.role);
       if (!existing.isActive) {
-        return { userId: existing.id, isActive: false };
+        return { userId: existing.id, isActive: false, role };
       }
+      // Email belum terverifikasi: akses ditolak, tapi persetujuan Worker jangan sampai terhapus.
+      const keepApproval = claims.app_role === "member" && existing.role === "WORKER";
 
       await db
         .update(users)
         .set({
           name: claims.name,
-          role: mappedRole,
+          role: keepApproval ? existing.role : role,
           avatarUrl: claims.picture ?? existing.avatarUrl,
           updatedAt: new Date(),
         })
         .where(eq(users.id, existing.id));
 
-      return { userId: existing.id, isActive: true };
+      return { userId: existing.id, isActive: true, role };
     }
 
-    const randomPlaceholderHash = `sso:${crypto.randomBytes(24).toString("hex")}`;
     const [created] = await db
       .insert(users)
       .values({
         name: claims.name,
         email: emailNormalized,
-        passwordHash: randomPlaceholderHash,
+        passwordHash: createSsoPlaceholderHash(),
         role: mappedRole,
         title: ROLE_META[mappedRole]?.label || "Pengguna KodeLokal",
         avatarUrl: claims.picture ?? null,
@@ -200,10 +208,10 @@ async function syncSsoUserWithDatabase(
       })
       .returning({ id: users.id, isActive: users.isActive });
 
-    return { userId: created.id, isActive: created.isActive };
+    return { userId: created.id, isActive: created.isActive, role: mappedRole };
   } catch (err) {
     console.warn("SSO DB sync skipped/failed, falling back to stateless SSO session:", err);
-    return { userId: claims.sub, isActive: true };
+    return { userId: claims.sub, isActive: true, role: mappedRole };
   }
 }
 
@@ -211,8 +219,7 @@ export async function createSsoSession(
   claims: KodeLokalUserClaims,
   idToken?: string
 ): Promise<SsoSessionPayload> {
-  const mappedRole = mapAppRoleToUserRole(claims.app_role);
-  const { userId, isActive } = await syncSsoUserWithDatabase(claims, mappedRole);
+  const { userId, isActive, role } = await syncSsoUserWithDatabase(claims);
 
   if (!isActive) {
     throw new Error("USER_INACTIVE");
@@ -228,7 +235,7 @@ export async function createSsoSession(
     global_role: claims.global_role,
     app_role: claims.app_role,
     app_profile: claims.app_profile,
-    role: mappedRole,
+    role,
   };
 
   const cookieStore = await cookies();
@@ -300,7 +307,8 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
         void _ignored;
         return {
           ...safeDbUser,
-          role: session.role,
+          // Dihitung ulang supaya persetujuan / pencabutan Worker langsung berlaku.
+          role: resolveUserRole(session, dbUser.role),
           avatarUrl: session.picture ?? safeDbUser.avatarUrl,
           sub: session.sub,
           picture: session.picture ?? safeDbUser.avatarUrl ?? undefined,

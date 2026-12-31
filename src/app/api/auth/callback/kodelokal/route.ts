@@ -7,7 +7,6 @@ import {
   fetchUserInfo,
   getOidcEndpoints,
   getSsoConfig,
-  mapAppRoleToUserRole,
   verifyIdToken,
 } from "@/lib/sso";
 
@@ -78,17 +77,16 @@ export async function GET(request: NextRequest) {
     );
 
     // 4. Persist secure HttpOnly session cookie (+ sync local DB user if configured)
-    await createSsoSession(claims, tokens.id_token);
+    const { role } = await createSsoSession(claims, tokens.id_token);
 
-    // 5. Redirect based on app_role permissions
-    const mappedRole = mapAppRoleToUserRole(claims.app_role);
-    const canAccessAdmin = hasPermission(mappedRole, "admin:access");
+    // 5. Redirect based on the resolved role (SSO app_role, or local Worker approval)
+    const canAccessAdmin = hasPermission(role, "admin:access");
 
     let targetPath: string;
     if (canAccessAdmin) {
       if (tx.next) {
         targetPath = tx.next;
-      } else if (mappedRole === "WORKER") {
+      } else if (role === "WORKER") {
         targetPath = "/admin/workers";
       } else {
         targetPath = "/admin";

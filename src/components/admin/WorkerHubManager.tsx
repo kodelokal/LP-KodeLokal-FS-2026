@@ -1183,8 +1183,8 @@ export function WorkerHubManager({
                 <Text type="supporting" color="secondary">
                   Calon worker yang mendaftar dari halaman publik{" "}
                   <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[11px]">/join</code>{" "}
-                  masuk ke sini. Klik <strong>Review &amp; Setujui</strong> untuk mengaktifkan akun
-                  login Worker mereka dalam 1 klik.
+                  masuk ke sini. Klik <strong>Review &amp; Setujui</strong> untuk memberi
+                  akses Worker. Mereka masuk lewat KodeLokal SSO dengan email pendaftarannya.
                 </Text>
               </VStack>
               <Button
@@ -1348,24 +1348,16 @@ export function WorkerHubManager({
         open={onboardOpen}
         onClose={() => !submitting && setOnboardOpen(false)}
         title="Tambah Worker Baru"
-        subtitle="Otomatis membuat akun login role WORKER beserta profil skill & rekening payout."
+        subtitle="Memberi akses Worker untuk email ini beserta profil skill & rekening payout. Worker masuk lewat KodeLokal SSO."
       >
         <form onSubmit={handleOnboard} className="grid gap-4 sm:grid-cols-2">
           <TextField label="Nama Lengkap" name="name" required placeholder="Mis. Dimas Pratama" />
           <TextField
-            label="Email Login"
+            label="Email Akun KodeLokal SSO"
             name="email"
             type="email"
             required
             placeholder="worker@kodelokal.store"
-          />
-          <TextField
-            label="Password Awal (min. 8 karakter)"
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            placeholder="Minimal 8 karakter"
           />
           <TextField
             label="Spesialisasi"
@@ -1802,7 +1794,7 @@ export function WorkerHubManager({
                   onClick={() => handleUpdateAppStatus(reviewingApp, "INTERVIEW", reviewNote)}
                 />
                 <Button
-                  label="Setujui & Aktifkan Akun"
+                  label="Setujui & Beri Akses"
                   variant="primary"
                   size="sm"
                   icon={<CheckCircle2 className="h-3.5 w-3.5" />}
